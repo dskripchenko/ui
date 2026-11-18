@@ -1,10 +1,13 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, defineComponent, h, nextTick } from 'vue'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { provideLocale } from '../../composables/useLocale.js'
 import UidKanban from './UidKanban.vue'
 import UidBoard from '../Board/UidBoard.vue'
 import UidInput from '../Input/UidInput.vue'
+import UidSelect from '../Select/UidSelect.vue'
+import UidTextarea from '../Textarea/UidTextarea.vue'
 
 const SOURCE = `# Release
 tags: payments=info
@@ -121,5 +124,161 @@ describe('UidKanban', () => {
     const tabs = wrapper.findAll('.uid-kanban__tab')
     expect(tabs.map((t) => t.text())).toEqual(['Board', 'Markup'])
     expect(wrapper.find('.uid-kanban__lock').attributes('aria-label')).toBe('Lock changes')
+  })
+
+  it('adds the first lane to a board without lanes; the cards are in it', async () => {
+    const wrapper = mount(UidKanban, { props: { source: SOURCE, editable: true } })
+    expect(wrapper.find('.uid-board__lane-title').exists()).toBe(false)
+    await wrapper.find('.uid-kanban__add-lane').trigger('click')
+    await nextTick()
+    const name = wrapper.findAllComponents(UidInput).find((c) => (c.element as HTMLElement).closest?.('.uid-kanban__lane-form'))!
+    name.vm.$emit('update:modelValue', 'Team A')
+    await nextTick()
+    document.body.querySelector('form.uid-kanban__lane-form')!.dispatchEvent(new Event('submit'))
+    await nextTick()
+    const next = wrapper.emitted('change')?.[0]?.[0] as string
+    expect(next).toBe(SOURCE.replace('tags: payments=info\n', 'tags: payments=info\nlanes: Team A\n'))
+    await wrapper.setProps({ source: next })
+    expect(wrapper.findAll('.uid-board__lane-title').map((l) => l.find('.uid-kanban__lane-title').text())).toEqual(['Team A'])
+    expect(wrapper.findAll('.uid-kanban__card')).toHaveLength(4)
+  })
+
+  it('refuses a lane name that is taken', async () => {
+    const source = SOURCE.replace('tags: payments=info', 'lanes: A, B')
+    const wrapper = mount(UidKanban, { props: { source, editable: true } })
+    await wrapper.find('.uid-kanban__add-lane').trigger('click')
+    await nextTick()
+    const name = wrapper.findAllComponents(UidInput).find((c) => (c.element as HTMLElement).closest?.('.uid-kanban__lane-form'))!
+    name.vm.$emit('update:modelValue', 'B')
+    await nextTick()
+    expect(document.body.querySelector('.uid-kanban__lane-form')?.textContent).toContain('Дорожка с таким названием уже есть')
+    document.body.querySelector('form.uid-kanban__lane-form')!.dispatchEvent(new Event('submit'))
+    await nextTick()
+    expect(wrapper.emitted('change')).toBeUndefined()
+  })
+
+  it('renames and removes a lane from its header', async () => {
+    const source = SOURCE.replace('tags: payments=info', 'lanes: A, B').replace('- Refunds !high', '- Refunds !high {lane: B}')
+    const wrapper = mount(UidKanban, { props: { source, editable: true } })
+    const heads = wrapper.findAll('.uid-kanban__lane-head')
+    expect(heads.map((h) => h.find('.uid-kanban__lane-title').text())).toEqual(['A', 'B'])
+    // Rename B.
+    await heads[1]!.findAll('button')[0]!.trigger('click')
+    await nextTick()
+    const name = wrapper.findAllComponents(UidInput).find((c) => (c.element as HTMLElement).closest?.('.uid-kanban__lane-form'))!
+    expect(name.props('modelValue')).toBe('B')
+    name.vm.$emit('update:modelValue', 'Bee')
+    await nextTick()
+    document.body.querySelector('form.uid-kanban__lane-form')!.dispatchEvent(new Event('submit'))
+    await nextTick()
+    const renamed = wrapper.emitted('change')?.[0]?.[0] as string
+    expect(renamed).toBe(source.replace('lanes: A, B', 'lanes: A, Bee').replace('{lane: B}', '{lane: Bee}'))
+    // Remove Bee: its card goes to A, the only other lane.
+    await wrapper.findAll('.uid-kanban__lane-head')[1]!.findAll('button')[1]!.trigger('click')
+    await nextTick()
+    expect(document.body.querySelector('.uid-kanban__lane-form')?.textContent).toContain('Перенести её карточки в (1)')
+    const select = wrapper.findAllComponents(UidSelect).find((c) => (c.element as HTMLElement).closest?.('.uid-kanban__lane-form')) as unknown as VueWrapper
+    expect((select.props() as { modelValue?: unknown }).modelValue).toBe('A')
+    document.body.querySelector('form.uid-kanban__lane-form')!.dispatchEvent(new Event('submit'))
+    await nextTick()
+    const removed = wrapper.emitted('change')?.[1]?.[0] as string
+    expect(removed).toBe(renamed.replace('lanes: A, Bee', 'lanes: A').replace('- Refunds !high {lane: Bee}', '- Refunds !high {lane: A}'))
+  })
+
+  it('shows a card with a lane the setting does not name in the first lane', () => {
+    const source = SOURCE.replace('tags: payments=info', 'lanes: A, B').replace('- Refunds !high', '- Refunds !high {lane: Gone}')
+    const wrapper = mount(UidKanban, { props: { source } })
+    expect(wrapper.findAll('.uid-board__lane')[0]!.findAll('.uid-kanban__card')).toHaveLength(4)
+    expect(wrapper.find('.uid-kanban__lane-head button').exists()).toBe(false)
+  })
+
+  it('links addresses in titles and descriptions, shows pictures and counts them on the card', async () => {
+    const source = `## A
+- See https://example.com/T-1 now
+  Details: https://jira.example.com/browse/T-1 and [docs](https://example.com/docs).
+  ![shot one](https://example.com/1.png)
+  ![bad](javascript:alert(1))
+  ![two](/files/2.png)
+`
+    const wrapper = mount(UidKanban, { props: { source } })
+    expect(wrapper.find('.uid-kanban__card-title a').attributes('href')).toBe('https://example.com/T-1')
+    expect(wrapper.find('.uid-kanban__has-images').text()).toBe('2')
+    await wrapper.find('.uid-board__card').trigger('click')
+    await nextTick()
+    const details = document.body.querySelector('.uid-kanban__description')!
+    const links = [...details.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.getAttribute('target')])
+    expect(links).toEqual([['https://jira.example.com/browse/T-1', '_blank'], ['https://example.com/docs', '_blank']])
+    const imgs = [...details.querySelectorAll('img')]
+    expect(imgs.map((i) => [i.getAttribute('src'), i.getAttribute('loading')])).toEqual([['https://example.com/1.png', 'lazy'], ['/files/2.png', 'lazy']])
+    expect(details.querySelectorAll('[src*="javascript"], [href*="javascript"]')).toHaveLength(0)
+    imgs[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await nextTick()
+    const box = document.body.querySelector('.uid-kanban__lightbox')!
+    expect(box.querySelector('img')?.getAttribute('src')).toBe('https://example.com/1.png')
+    expect(box.querySelector('a')?.getAttribute('target')).toBe('_blank')
+  })
+
+  it('without uploadImage the card form has no upload controls', async () => {
+    const wrapper = mount(UidKanban, { props: { source: SOURCE, editable: true } })
+    await wrapper.findAll('.uid-board__card')[1]!.trigger('click')
+    await nextTick()
+    expect(document.body.querySelector('.uid-kanban__upload')).toBeNull()
+  })
+
+  it('uploads a pasted image into the description and saves it', async () => {
+    const uploads: File[] = []
+    const uploadImage = (file: File): Promise<{ url: string; name?: string }> => {
+      uploads.push(file)
+      return Promise.resolve({ url: 'https://cdn.example.com/s 1.png', name: 'screen' })
+    }
+    const wrapper = mount(UidKanban, { props: { source: SOURCE, editable: true, uploadImage } })
+    await wrapper.findAll('.uid-board__card')[1]!.trigger('click')
+    await nextTick()
+    expect(document.body.querySelector('.uid-kanban__upload button')?.textContent).toContain('Прикрепить изображение')
+    const file = new File(['x'], 'image.png', { type: 'image/png' })
+    const text = new File(['x'], 'a.txt', { type: 'text/plain' })
+    const paste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [text, file], items: [] } })
+    document.body.querySelector('.uid-kanban__description-field textarea')!.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(true)
+    await flushPromises()
+    expect(uploads).toEqual([file])
+    const area = wrapper.findAllComponents(UidTextarea)[0]!
+    expect(area.props('modelValue')).toBe('Partial refunds.\n![screen](<https://cdn.example.com/s 1.png>)')
+    expect(document.body.querySelectorAll('.uid-kanban__thumb img')).toHaveLength(1)
+    document.body.querySelector('form.uid-kanban__form')!.dispatchEvent(new Event('submit'))
+    await nextTick()
+    const next = wrapper.emitted('change')?.[0]?.[0] as string
+    expect(next).toContain('- Refunds !high\n  Partial refunds.\n  ![screen](<https://cdn.example.com/s 1.png>)\n')
+  })
+
+  it('a pasted text is left to the textarea', async () => {
+    const wrapper = mount(UidKanban, { props: { source: SOURCE, editable: true, uploadImage: () => Promise.resolve({ url: 'x' }) } })
+    await wrapper.findAll('.uid-board__card')[1]!.trigger('click')
+    await nextTick()
+    const paste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [], items: [] } })
+    document.body.querySelector('.uid-kanban__description-field textarea')!.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(false)
+  })
+
+  it('shows why an upload failed and holds Save while uploading', async () => {
+    let reject: (e: Error) => void = () => {}
+    const uploadImage = (): Promise<{ url: string }> => new Promise((_, r) => { reject = r })
+    const wrapper = mount(UidKanban, { props: { source: SOURCE, editable: true, uploadImage } })
+    await wrapper.findAll('.uid-board__card')[1]!.trigger('click')
+    await nextTick()
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['x'], 'a.png', { type: 'image/png' })], items: [], types: ['Files'] } })
+    document.body.querySelector('.uid-kanban__description-field')!.dispatchEvent(drop)
+    await nextTick()
+    const save = document.body.querySelector<HTMLButtonElement>('.uid-kanban__buttons button[type="submit"]')!
+    expect(save.disabled).toBe(true)
+    expect(document.body.querySelector('.uid-kanban__upload button')?.textContent).toContain('Загрузка')
+    reject(new Error('Too large'))
+    await flushPromises()
+    expect(document.body.querySelector('.uid-kanban__upload-error')?.textContent).toBe('Не удалось загрузить изображение: Too large')
+    expect(save.disabled).toBe(false)
+    expect(wrapper.findAllComponents(UidTextarea)[0]!.props('modelValue')).toBe('Partial refunds.')
   })
 })

@@ -321,6 +321,20 @@ export interface UidLocale {
     filterTag: string
     everyone: string
     line: string
+    addLane: string
+    renameLane: string
+    removeLane: string
+    laneName: string
+    laneProblem: { empty: string; invalid: string; taken: string }
+    laneEmpty: string
+    lastLane: string
+    moveCardsTo: string
+    images: string
+    attachImage: string
+    uploading: string
+    uploadFailed: string
+    imageHint: string
+    openOriginal: string
   }
 
   /** UidEventCalendar: the markup-driven calendar and its event builder. */

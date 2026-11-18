@@ -1,5 +1,5 @@
 export { default as UidKanban } from './UidKanban.vue'
-export type { UidKanbanProps, KanbanOpen } from './UidKanban.vue'
+export type { UidKanbanProps, KanbanOpen, KanbanUploadImage } from './UidKanban.vue'
 export {
   parseKanban,
   addKanbanCard,
@@ -7,6 +7,14 @@ export {
   updateKanbanCard,
   removeKanbanCard,
   addKanbanColumn,
+  addKanbanLane,
+  renameKanbanLane,
+  removeKanbanLane,
+  kanbanCardLane,
+  kanbanLaneNameProblem,
+  kanbanAutolink,
+  kanbanImages,
+  kanbanImageMarkdown,
   serializeKanbanCard,
   kanbanInlineMarkdown,
   parseMarkupProps,
@@ -20,5 +28,7 @@ export type {
   KanbanProblem,
   KanbanPriority,
   KanbanCardFields,
+  KanbanImage,
+  KanbanLaneNameProblem,
   MarkupProps,
 } from './kanbanMarkup'
