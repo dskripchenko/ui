@@ -3,6 +3,7 @@ import './UidDrawer.css'
 import { onBeforeUnmount, ref, watch, nextTick, useId } from 'vue'
 import { X } from 'lucide-vue-next'
 import UidIcon from '../../icons/UidIcon.vue'
+import { useBackdropClick } from '../../composables/useBackdropClick.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
 import { useScrollLock } from '../../composables/useScrollLock.js'
 import { useOverlayStack } from '../../composables/useOverlayStack.js'
@@ -53,9 +54,9 @@ function close(): void {
   emit('close')
 }
 
-function onOverlayClick(): void {
+const backdrop = useBackdropClick(() => {
   if (props.closeOnOverlay) close()
-}
+})
 
 function onEscape(event: KeyboardEvent): void {
   // Only the top layer answers, and not to an Escape a picker, a menu or a
@@ -97,7 +98,10 @@ onBeforeUnmount(() => {
       <div
         v-if="model"
         class="uid-drawer-overlay"
-        @click.self="onOverlayClick"
+        @pointerdown.capture="backdrop.onPointerDown"
+        @pointerup.capture="backdrop.onPointerUp"
+        @pointercancel.capture="backdrop.onPointerCancel"
+        @click.self="backdrop.onClick"
       >
         <div
           ref="panelRef"
