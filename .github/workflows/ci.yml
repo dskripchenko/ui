@@ -39,3 +39,6 @@ jobs:
       # vue-tsc over the library sources, then the bundle and the styles.
       - name: Typecheck and build
         run: pnpm build
+
+      - name: Check types in the packed npm package
+        run: pnpm test:package-types
