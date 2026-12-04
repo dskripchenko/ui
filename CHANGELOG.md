@@ -1,5 +1,11 @@
 # @dskripchenko/ui
 
+## 1.67.3
+
+### Patch Changes
+
+- e1044dd: Исправлена загрузка типов пакета и публичных подмодулей в TypeScript с `moduleResolution: node16` и `nodenext` для ESM и CommonJS.
+
 ## 1.67.2
 
 ### Patch Changes
