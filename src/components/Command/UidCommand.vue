@@ -3,6 +3,7 @@ import './UidCommand.css'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Search } from 'lucide-vue-next'
 import UidIcon from '../../icons/UidIcon.vue'
+import { useBackdropClick } from '../../composables/useBackdropClick.js'
 import { useFocusTrap } from '../../composables/useFocusTrap.js'
 import { useScrollLock } from '../../composables/useScrollLock.js'
 import { useOverlayStack } from '../../composables/useOverlayStack.js'
@@ -102,6 +103,8 @@ function close() {
   model.value = false
 }
 
+const backdrop = useBackdropClick(close)
+
 function select(cmd: CommandItem) {
   cmd.action()
   close()
@@ -164,7 +167,10 @@ onUnmounted(() => {
       <div
         v-if="model"
         class="uid-command-overlay"
-        @click.self="close"
+        @pointerdown.capture="backdrop.onPointerDown"
+        @pointerup.capture="backdrop.onPointerUp"
+        @pointercancel.capture="backdrop.onPointerCancel"
+        @click.self="backdrop.onClick"
       >
         <div
           ref="panelRef"
