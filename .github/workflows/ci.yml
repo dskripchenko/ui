@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        node: [20, 22, 24, 26]
     steps:
       - uses: actions/checkout@v4
 
@@ -42,3 +42,7 @@ jobs:
 
       - name: Check types in the packed npm package
         run: pnpm test:package-types
+
+      # Exports and types as Node and bundlers resolve them; node10 has no subpath exports.
+      - name: Check the package with publint and arethetypeswrong
+        run: pnpm check:package
