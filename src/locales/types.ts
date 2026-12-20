@@ -355,6 +355,9 @@ export interface UidLocale {
     scopeAll: string
     tags: string
     where: string
+    color: string
+    colorAuto: string
+    colors: Record<'info' | 'success' | 'warning' | 'danger' | 'purple' | 'pink' | 'orange' | 'teal' | 'gray', string>
     extra: string
     line: string
     save: string

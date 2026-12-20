@@ -31,6 +31,10 @@
   flex-shrink: 0;
 }
 
+.uid-command__search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--uid-color-focus-ring);
+}
+
 .uid-command__search-icon {
   color: var(--uid-color-text-secondary);
   flex-shrink: 0;

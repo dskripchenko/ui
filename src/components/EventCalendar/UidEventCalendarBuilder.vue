@@ -10,6 +10,7 @@ import UidTagsInput from '../TagsInput/UidTagsInput.vue'
 import UidTextarea from '../Textarea/UidTextarea.vue'
 import UidTimePicker from '../TimePicker/UidTimePicker.vue'
 import { useLocale } from '../../composables/useLocale.js'
+import { EVENT_COLORS, eventColor, type EventColorName } from './eventCalendarColors'
 import { serializeCalendarEvent, type EventCalendarFreq } from './eventCalendarMarkup'
 import { fieldsOf, type EventCalendarDraft } from './eventCalendarDraft'
 
@@ -45,6 +46,17 @@ const endsOptions = computed(() => (['never', 'until', 'count'] as const).map((m
 
 const dateLabel = computed(() => (single.value ? t.value.date : draft.value.freq === 'none' ? t.value.date : t.value.start))
 const line = computed(() => (draft.value.title.trim() ? serializeCalendarEvent(fieldsOf(draft.value, single.value)) : ''))
+
+const colorNames = Object.keys(EVENT_COLORS) as EventColorName[]
+// A colour written by hand in the source stays selected, as a swatch of its own.
+const customColor = computed(() => {
+  const c = draft.value.color.trim()
+  return c && !(c.toLowerCase() in EVENT_COLORS) && eventColor(c) ? c : null
+})
+
+function pickColor(value: string): void {
+  draft.value.color = value
+}
 
 function setDate(v: string | null): void {
   if (!v) return
@@ -253,6 +265,48 @@ function unskip(date: string): void {
       <span class="uid-event-calendar__label">{{ t.tags }}</span>
       <UidTagsInput v-model="draft.tags" />
     </label>
+    <div
+      class="uid-event-calendar__field"
+      role="radiogroup"
+      :aria-label="t.color"
+    >
+      <span class="uid-event-calendar__label">{{ t.color }}</span>
+      <div class="uid-event-calendar__swatches">
+        <button
+          type="button"
+          role="radio"
+          class="uid-event-calendar__swatch uid-event-calendar__swatch--auto"
+          :class="{ 'uid-event-calendar__swatch--on': !draft.color.trim() }"
+          :aria-checked="!draft.color.trim()"
+          :aria-label="t.colorAuto"
+          :title="t.colorAuto"
+          @click="pickColor('')"
+        />
+        <button
+          v-for="name in colorNames"
+          :key="name"
+          type="button"
+          role="radio"
+          class="uid-event-calendar__swatch"
+          :class="{ 'uid-event-calendar__swatch--on': draft.color.trim().toLowerCase() === name }"
+          :style="{ '--swatch': EVENT_COLORS[name] }"
+          :aria-checked="draft.color.trim().toLowerCase() === name"
+          :aria-label="t.colors[name]"
+          :title="t.colors[name]"
+          @click="pickColor(name)"
+        />
+        <button
+          v-if="customColor"
+          type="button"
+          role="radio"
+          class="uid-event-calendar__swatch uid-event-calendar__swatch--on"
+          :style="{ '--swatch': customColor }"
+          aria-checked="true"
+          :aria-label="customColor"
+          :title="customColor"
+        />
+      </div>
+    </div>
     <label class="uid-event-calendar__field">
       <span class="uid-event-calendar__label">{{ t.where }}</span>
       <UidInput v-model="draft.where" />

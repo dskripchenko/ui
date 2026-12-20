@@ -40,7 +40,7 @@ Zuerst ein optionaler `# Title` und Einstellungen (`key: value`):
 Dann ein Termin pro Zeile:
 
 - **Wann**: ein Datum `2026-11-03` oder ein Zeitraum `2026-11-10..2026-11-14`, danach eine optionale Uhrzeit `10:00` oder `10:00-11:00` (keine — ganztägig).
-- **Was**: der Titel, `#tags` (der erste bestimmt die Farbe), `{properties}` am Ende — `where`, `description` (Markdown, in den Details angezeigt) oder eigene.
+- **Was**: der Titel, `#tags` (der erste bestimmt die Farbe), `{properties}` am Ende — `where`, `description` (Markdown, in den Details angezeigt), `color` (eigene Farbe des Termins: `info`, `success`, `warning`, `danger`, `purple`, `pink`, `orange`, `teal`, `gray` oder `#12ab9f`; ohne sie bestimmt der erste Tag die Farbe) oder eigene.
 - **Wiederholungen** beginnen mit `every` statt mit einem Datum — eine Teilmenge der RFC-5545-RRULE in Worten:
 
   | Zeile | Wiederholt sich |

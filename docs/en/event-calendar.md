@@ -40,7 +40,7 @@ First an optional `# Title` and settings (`key: value`):
 Then one event per line:
 
 - **When**: a date `2026-11-03` or a range `2026-11-10..2026-11-14`, then an optional time `10:00` or `10:00-11:00` (none — all day).
-- **What**: the title, `#tags` (the first one gives the colour), `{properties}` at the end — `where`, `description` (markdown, shown in the details) or your own.
+- **What**: the title, `#tags` (the first one gives the colour), `{properties}` at the end — `where`, `description` (markdown, shown in the details), `color` (the event's own colour: `info`, `success`, `warning`, `danger`, `purple`, `pink`, `orange`, `teal`, `gray` or `#12ab9f`; without it the first tag decides) or your own.
 - **Repeats** start with `every` instead of a date — a subset of the RFC 5545 RRULE in words:
 
   | Line | Repeats |

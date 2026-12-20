@@ -40,7 +40,7 @@ every year 12-31 New year freeze
 然后每行一个事件：
 
 - **时间**：日期 `2026-11-03` 或范围 `2026-11-10..2026-11-14`，之后是可选的时间 `10:00` 或 `10:00-11:00`（省略 —— 全天）。
-- **内容**：标题、`#tags`（第一个标签决定颜色）、行尾的 `{properties}` —— `where`、`description`（Markdown，显示在详情中）或自定义属性。
+- **内容**：标题、`#tags`（第一个标签决定颜色）、行尾的 `{properties}` —— `where`、`description`（Markdown，显示在详情中）、`color`（事件自己的颜色：`info`、`success`、`warning`、`danger`、`purple`、`pink`、`orange`、`teal`、`gray` 或 `#12ab9f`；未设置时由第一个标签决定）或自定义属性。
 - **重复**以 `every` 代替日期开头 —— 用文字表达的 RFC 5545 RRULE 子集：
 
   | 行 | 重复方式 |
