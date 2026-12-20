@@ -71,6 +71,34 @@ describe('UidEventCalendar', () => {
     ))
   })
 
+  it('an event colour beats the colour of its first tag', async () => {
+    const source = `2026-11-03 Release #release {color: purple}
+2026-11-04 Retro #release {color: #12ab9f}
+2026-11-05 Kickoff #release {color: nonsense}
+`
+    const wrapper = mount(UidEventCalendar, { props: { source: `date: 2026-11-15\ntags: release=danger\n\n${source}` } })
+    await nextTick()
+    const color = (title: string) => shown(wrapper).find((e) => e.title === title)?.color
+    expect(color('Release')).toBe('#8b5cf6')
+    expect(color('Retro')).toBe('#12ab9f')
+    expect(color('Kickoff')).toBe('var(--uid-color-danger)')
+  })
+
+  it('the builder picks a colour and writes it into the line', async () => {
+    const wrapper = mount(UidEventCalendar, { props: { source: SOURCE, editable: true } })
+    await nextTick()
+    await wrapper.find('.uid-event-calendar__btn').trigger('click')
+    const builder = wrapper.findComponent(UidEventCalendarBuilder)
+    builder.findAllComponents(UidInput)[0]!.vm.$emit('update:modelValue', 'Retro')
+    await nextTick()
+    const swatches = builder.findAll('.uid-event-calendar__swatch')
+    expect(swatches[0]!.attributes('aria-checked')).toBe('true')
+    await swatches[5]!.trigger('click')
+    expect(builder.find('.uid-event-calendar__line code').text()).toBe('2026-11-15 Retro {color: purple}')
+    await swatches[0]!.trigger('click')
+    expect(builder.find('.uid-event-calendar__line code').text()).toBe('2026-11-15 Retro')
+  })
+
   it('locked hides editing', async () => {
     const wrapper = mount(UidEventCalendar, { props: { source: SOURCE, editable: true, locked: true, lockable: true } })
     await nextTick()

@@ -53,6 +53,10 @@
   border-bottom: 1px solid var(--uid-color-border);
 }
 
+.uid-transfer__search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--uid-color-focus-ring);
+}
+
 .uid-transfer__search-input {
   width: 100%;
   border: none;

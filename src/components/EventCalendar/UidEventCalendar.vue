@@ -21,6 +21,7 @@ import {
   type EventCalendarItem,
   type EventCalendarOccurrence,
 } from './eventCalendarMarkup'
+import { eventColor } from './eventCalendarColors'
 import { draftOf, fieldsOf, newDraft, type EventCalendarDraft } from './eventCalendarDraft'
 import UidEventCalendarBuilder from './UidEventCalendarBuilder.vue'
 
@@ -56,7 +57,7 @@ const TONE_COLOR: Record<string, string> = {
   warning: 'var(--uid-color-warning)',
   danger: 'var(--uid-color-danger)',
 }
-const HIDDEN = ['from', 'until', 'count', 'except', 'rrule', 'description']
+const HIDDEN = ['from', 'until', 'count', 'except', 'rrule', 'description', 'color']
 
 const props = withDefaults(defineProps<UidEventCalendarProps>(), {
   source: '',
@@ -140,7 +141,7 @@ const events = computed<CalendarEvent[]>(() =>
     ...(o.time ? { time: o.time } : {}),
     ...(o.endTime ? { endTime: o.endTime } : {}),
     title: o.item.title,
-    ...(o.item.tags.length ? { color: toneOf(o.item.tags[0]) } : {}),
+    ...(eventColor(o.item.props.get('color')) ? { color: eventColor(o.item.props.get('color')) as string } : o.item.tags.length ? { color: toneOf(o.item.tags[0]) } : {}),
   })),
 )
 

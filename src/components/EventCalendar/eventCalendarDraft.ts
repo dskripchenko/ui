@@ -26,10 +26,12 @@ export interface EventCalendarDraft {
   except: string[]
   tags: string[]
   where: string
+  /** A palette name or a hex colour; empty takes the colour of the first tag. */
+  color: string
   extra: string
 }
 
-const KNOWN = new Set(['where', 'from', 'until', 'count', 'except', 'rrule'])
+const KNOWN = new Set(['where', 'color', 'from', 'until', 'count', 'except', 'rrule'])
 
 function weekdayOf(iso: string): number {
   return (fromISO(iso).getDay() + 6) % 7
@@ -64,6 +66,7 @@ export function newDraft(date: string, time?: string): EventCalendarDraft {
     except: [],
     tags: [],
     where: '',
+    color: '',
     extra: '',
   }
 }
@@ -79,6 +82,7 @@ export function draftOf(item: EventCalendarItem, occurrence: string | null): Eve
   d.endDate = item.endDate
   d.tags = [...item.tags]
   d.where = item.props.get('where') ?? ''
+  d.color = item.props.get('color') ?? ''
   d.extra = [...item.props].filter(([k]) => !KNOWN.has(k)).map(([k, v]) => (v === '' ? k : `${k}: ${v}`)).join('\n')
   const r = item.rule
   if (r) {
@@ -125,6 +129,7 @@ export function ruleOf(d: EventCalendarDraft): EventCalendarRule | null {
 export function fieldsOf(d: EventCalendarDraft, single = false): EventCalendarFields {
   const props = new Map<string, string>()
   if (d.where.trim()) props.set('where', d.where.trim())
+  if (d.color.trim()) props.set('color', d.color.trim())
   for (const line of d.extra.split('\n')) for (const [k, v] of parseMarkupProps(line)) props.set(k, v)
   const timed = !d.allDay && d.time
   return {

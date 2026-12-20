@@ -76,6 +76,24 @@
   cursor: pointer;
 }
 .uid-event-calendar__day--on { border-color: var(--uid-color-primary-solid); background: var(--uid-color-primary-solid); color: var(--uid-color-text-on-primary); }
+.uid-event-calendar__swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.uid-event-calendar__swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--uid-radius-full);
+  background: var(--swatch);
+  background-clip: padding-box;
+  box-shadow: 0 0 0 1px var(--uid-color-border);
+  cursor: pointer;
+}
+.uid-event-calendar__swatch--auto {
+  background: linear-gradient(135deg, transparent 46%, var(--uid-color-text-tertiary) 46% 54%, transparent 54%), var(--uid-color-surface-raised);
+}
+.uid-event-calendar__swatch--on { border-color: var(--uid-surface-base); box-shadow: 0 0 0 2px var(--uid-color-text-primary); }
+.uid-event-calendar__swatch:focus-visible { outline: 2px solid var(--uid-color-focus-ring); outline-offset: 3px; }
 .uid-event-calendar__skipped { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .uid-event-calendar__chip {
   padding: 1px 8px;
