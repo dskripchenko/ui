@@ -95,6 +95,10 @@ export interface KanbanProblem {
 export interface KanbanDoc {
   title: string | null
   settings: MarkupProps
+  /** The line of the `# title` (0-based), or null. */
+  titleLine: number | null
+  /** The line of each setting (0-based); the last one for a repeated key. */
+  settingLines: Map<string, number>
   lanes: string[]
   tagTones: Record<string, string>
   columns: KanbanColumn[]
@@ -131,7 +135,7 @@ function parseCardLine(text: string): Pick<KanbanCard, 'title' | 'tags' | 'prior
 
 export function parseKanban(source: string): KanbanDoc {
   const lines = source.split(/\r?\n/)
-  const doc: KanbanDoc = { title: null, settings: new Map(), lanes: [], tagTones: {}, columns: [], problems: [] }
+  const doc: KanbanDoc = { title: null, settings: new Map(), titleLine: null, settingLines: new Map(), lanes: [], tagTones: {}, columns: [], problems: [] }
   let column: KanbanColumn | null = null
   let card: KanbanCard | null = null
   let cardCount = 0
@@ -193,11 +197,13 @@ export function parseKanban(source: string): KanbanDoc {
       m = TITLE.exec(trimmed)
       if (m && doc.title === null) {
         doc.title = m[1].trim()
+        doc.titleLine = i
         continue
       }
       m = SETTING.exec(trimmed)
       if (m) {
         doc.settings.set(m[1], m[2].trim())
+        doc.settingLines.set(m[1], i)
         continue
       }
     }
@@ -300,18 +306,278 @@ export function addKanbanColumn(source: string, title: string): string {
   return `${trimmed}${trimmed ? '\n\n' : ''}## ${title.trim()}\n`
 }
 
-// ---- card titles
+// ---- swimlanes
+
+/**
+ * The lane a card is drawn in: its `lane` when the board has that lane,
+ * otherwise the first one (a card without `lane`, or with one the `lanes:`
+ * setting does not name, belongs to the first lane); null on a board without
+ * lanes.
+ */
+export function kanbanCardLane(doc: KanbanDoc, card: KanbanCard): string | null {
+  if (doc.lanes.length === 0) return null
+  const lane = card.props.get('lane')
+  return lane !== undefined && doc.lanes.includes(lane) ? lane : (doc.lanes[0] ?? null)
+}
+
+/** Why a name cannot be a lane: empty, has a character the markup uses (`,`, `{`, `}`), or another lane has it. */
+export type KanbanLaneNameProblem = 'empty' | 'invalid' | 'taken'
+
+/** Checks a lane's new name; `current` is the lane being renamed (keeping its own name is fine). */
+export function kanbanLaneNameProblem(doc: KanbanDoc, name: string, current?: string): KanbanLaneNameProblem | null {
+  const n = name.trim()
+  if (n === '') return 'empty'
+  if (/[,{}\r\n]/.test(n)) return 'invalid'
+  if (n !== current && doc.lanes.includes(n)) return 'taken'
+  return null
+}
+
+function checkLaneName(doc: KanbanDoc, name: string, current?: string): string {
+  const problem = kanbanLaneNameProblem(doc, name, current)
+  if (problem) throw new Error(`Not a lane name (${problem}): "${name}"`)
+  return name.trim()
+}
+
+function checkLane(doc: KanbanDoc, lane: string): void {
+  if (!doc.lanes.includes(lane)) throw new Error(`No lane ${lane}`)
+}
+
+/** A card's own line with other properties: only the `{…}` at its end changes, the title stays as written. */
+function withLineProps(line: string, props: MarkupProps): string {
+  const m = /\s*\{[^{}]*\}\s*$/.exec(line)
+  const head = m ? line.slice(0, m.index) : line.replace(/\s+$/, '')
+  const braces = serializeMarkupProps(props)
+  return braces ? `${head} ${braces}` : head
+}
+
+function setCardLane(lines: string[], card: KanbanCard, lane: string | null): void {
+  const props = new Map(card.props)
+  if (lane === null) props.delete('lane')
+  else props.set('lane', lane)
+  lines[card.start] = withLineProps(lines[card.start] ?? '', props)
+}
+
+/**
+ * Writes the `lanes:` setting in place; adds it after the title and the
+ * other settings when the board has none, removes it when no lane is left.
+ * Goes last: adding or removing the line shifts the lines below it.
+ */
+function writeLanes(lines: string[], doc: KanbanDoc, lanes: string[]): void {
+  const at = doc.settingLines.get('lanes')
+  if (at !== undefined) {
+    if (lanes.length === 0) lines.splice(at, 1)
+    else lines[at] = `${/^\s*/.exec(lines[at] ?? '')?.[0] ?? ''}lanes: ${lanes.join(', ')}`
+    return
+  }
+  if (lanes.length === 0) return
+  const after = Math.max(-1, doc.titleLine ?? -1, ...doc.settingLines.values())
+  const insert = [`lanes: ${lanes.join(', ')}`]
+  // At the very top, a blank line keeps it apart from what follows.
+  if (after === -1 && (lines[0] ?? '').trim() !== '') insert.push('')
+  lines.splice(after + 1, 0, ...insert)
+}
+
+function allCards(doc: KanbanDoc): KanbanCard[] {
+  return doc.columns.flatMap((c) => c.cards)
+}
+
+/**
+ * Adds a lane after the others. On a board without lanes this writes the
+ * `lanes:` setting, and every card (none has a lane yet) is in the new lane,
+ * the first one. Throws on a name `kanbanLaneNameProblem` refuses.
+ */
+export function addKanbanLane(source: string, name: string): string {
+  const doc = parseKanban(source)
+  const lane = checkLaneName(doc, name)
+  const lines = source.split(/\r?\n/)
+  writeLanes(lines, doc, [...doc.lanes, lane])
+  return lines.join('\n')
+}
+
+/**
+ * Renames a lane: in the `lanes:` setting and in every card whose `lane` is
+ * it. Cards without `lane` (in the first lane) stay as they are. Throws when
+ * there is no such lane or the new name is refused.
+ */
+export function renameKanbanLane(source: string, from: string, to: string): string {
+  const doc = parseKanban(source)
+  checkLane(doc, from)
+  const next = checkLaneName(doc, to, from)
+  if (next === from) return source
+  const lines = source.split(/\r?\n/)
+  for (const card of allCards(doc)) if (card.props.get('lane') === from) setCardLane(lines, card, next)
+  writeLanes(lines, doc, doc.lanes.map((l) => (l === from ? next : l)))
+  return lines.join('\n')
+}
+
+/**
+ * Removes a lane. A lane with cards needs `moveTo`, another lane its cards go
+ * to (a card that would land there anyway is not touched); without it the
+ * call throws, so no card is lost silently. Removing the only lane removes
+ * the `lanes:` setting and its cards' `lane`: the board has no lanes again.
+ */
+export function removeKanbanLane(source: string, name: string, moveTo?: string | null): string {
+  const doc = parseKanban(source)
+  checkLane(doc, name)
+  const rest = doc.lanes.filter((l) => l !== name)
+  const lines = source.split(/\r?\n/)
+  const cards = allCards(doc)
+  if (rest.length === 0) {
+    for (const card of cards) if (card.props.get('lane') === name) setCardLane(lines, card, null)
+  } else {
+    const inLane = cards.filter((card) => kanbanCardLane(doc, card) === name)
+    if (inLane.length > 0) {
+      if (moveTo === undefined || moveTo === null) throw new Error(`Lane ${name} has cards: name a lane to move them to`)
+      if (!rest.includes(moveTo)) throw new Error(`No lane ${moveTo} to move the cards to`)
+      for (const card of inLane) {
+        const own = card.props.get('lane')
+        // Without the lane, a card with no known lane falls into the first of the rest.
+        const lands = own !== undefined && own !== name && rest.includes(own) ? own : rest[0]
+        if (lands === moveTo && own !== name) continue
+        setCardLane(lines, card, moveTo)
+      }
+    }
+  }
+  writeLanes(lines, doc, rest)
+  return lines.join('\n')
+}
+
+// ---- card titles and descriptions
 
 const escapeHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** A card title's inline markdown as HTML: links, code, bold, italics. The text is escaped first. */
+const SAFE_LINK = /^(https?:|mailto:|\/|#)/i
+
+/**
+ * A bare address's end: punctuation that closes a sentence is not part of
+ * it, nor a `)` without its `(` (an address in parentheses).
+ */
+function trimBareUrl(url: string): [url: string, tail: string] {
+  let end = url.length
+  while (end > 0) {
+    const ch = url[end - 1] ?? ''
+    if (/[.,;:!?'*_~]/.test(ch)) {
+      end--
+      continue
+    }
+    if (ch === ')') {
+      const head = url.slice(0, end)
+      if ((head.match(/\(/g) ?? []).length < (head.match(/\)/g) ?? []).length) {
+        end--
+        continue
+      }
+    }
+    break
+  }
+  return [url.slice(0, end), url.slice(end)]
+}
+
+const emphasis = (s: string): string =>
+  s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+
+/**
+ * A card title's inline markdown as HTML: links (`[text](url)` and bare
+ * `http(s)://` addresses), code, bold, italics. The text is escaped first; a
+ * link goes only to `http(s)`, `mailto`, `/` or `#`.
+ */
 export function kanbanInlineMarkdown(text: string): string {
-  return escapeHtml(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, url: string) => {
-      const safe = /^(https?:|mailto:|\/|#)/i.test(url) ? url : '#'
-      return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a>`
+  const slots: string[] = []
+  const stash = (html: string): string => `\u0000${slots.push(html) - 1}\u0000`
+  const link = (label: string, url: string): string => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+  const code = (s: string): string => s.replace(/`([^`]+)`/g, '<code>$1</code>')
+  const out = escapeHtml(text.replace(/\u0000/g, '')).replace(
+    /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\bhttps?:\/\/(?:(?!&lt;|&gt;|&quot;)\S)+/gi,
+    (m: string, inCode?: string, label?: string, url?: string) => {
+      if (inCode !== undefined) return stash(`<code>${inCode}</code>`)
+      if (label !== undefined) return stash(link(emphasis(code(label)), SAFE_LINK.test(url ?? '') ? (url ?? '#') : '#'))
+      const [bare, tail] = trimBareUrl(m)
+      return stash(link(bare, bare)) + tail
+    },
+  )
+  return emphasis(out).replace(/\u0000(\d+)\u0000/g, (_, i: string) => slots[Number(i)] ?? '')
+}
+
+/** Code fences, code spans, links, images, `[[wiki links]]` and `<…>`: places where an address is not bare. */
+const NOT_BARE = /(`+)[^`]*?\1|!?\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]*>/g
+const BARE_URL = /\bhttps?:\/\/[^\s<>"]+/gi
+const FENCE = /^\s*(```|~~~)/
+
+/** Calls `fn` on each part of each line outside code fences. */
+function mapOutsideFences(markdown: string, fn: (line: string) => string): string {
+  let fence: string | null = null
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const m = FENCE.exec(line)
+      if (m) {
+        if (fence === null) fence = m[1] ?? null
+        else if (fence === m[1]) fence = null
+        return line
+      }
+      return fence === null ? fn(line) : line
     })
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+    .join('\n')
+}
+
+/** Splits a line into the parts where an address may be bare and the parts where it is not. */
+function mapBareParts(line: string, fn: (part: string) => string): string {
+  let out = ''
+  let last = 0
+  for (const m of line.matchAll(NOT_BARE)) {
+    out += fn(line.slice(last, m.index)) + m[0]
+    last = (m.index ?? 0) + m[0].length
+  }
+  return out + fn(line.slice(last))
+}
+
+/**
+ * A description with its bare `http(s)://` addresses written as markdown
+ * links, so they render as links. Addresses in code, in links and images,
+ * in `<…>` are left alone. The text of the link is escaped so the address is
+ * shown as it is (no emphasis from `_` or `*` in it).
+ */
+export function kanbanAutolink(markdown: string): string {
+  return mapOutsideFences(markdown, (line) =>
+    mapBareParts(line, (part) =>
+      part.replace(BARE_URL, (m) => {
+        const [url, tail] = trimBareUrl(m)
+        const label = url.replace(/[\\`*_[\]#~=$|!<>]/g, '\\$&')
+        return `[${label}](<${url}>)${tail}`
+      }),
+    ),
+  )
+}
+
+/** An image in a card's description. */
+export interface KanbanImage {
+  alt: string
+  url: string
+}
+
+const IMAGE = /!\[([^\]\n]*)\]\((?:<([^>\n]*)>|([^)\s]+))(?:\s+"[^"\n]*")?\)/g
+
+/**
+ * The `![alt](url)` images of a description, outside code, in order. Only
+ * the ones that will be shown: a relative URL or `http(s)`; others (say
+ * `javascript:` or `data:`) are left out, as the renderer leaves them out.
+ */
+export function kanbanImages(markdown: string): KanbanImage[] {
+  const found: KanbanImage[] = []
+  mapOutsideFences(markdown, (line) => {
+    for (const m of line.replace(/(`+)[^`]*?\1/g, '').matchAll(IMAGE)) {
+      const url = (m[2] ?? m[3] ?? '').trim()
+      const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url.replace(/[\u0000- ]+/g, ''))
+      if (url === '' || (scheme && !/^https?$/i.test(scheme[1] ?? ''))) continue
+      found.push({ alt: m[1] ?? '', url })
+    }
+    return line
+  })
+  return found
+}
+
+/** `![name](url)` for an uploaded picture: brackets left out of the name, the address in `<…>` when it has spaces or parentheses. */
+export function kanbanImageMarkdown(name: string, url: string): string {
+  const alt = name.replace(/[[\]\\\r\n]+/g, ' ').trim()
+  const dest = url.trim().replace(/[<>]/g, encodeURIComponent)
+  return `![${alt}](${/[\s()]/.test(dest) ? `<${dest}>` : dest})`
 }

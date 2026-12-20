@@ -95,6 +95,7 @@ function onMove(move: BoardMove): void {
 |---|---|---|
 | `card` | `{ card, column }` | 整张卡片。 |
 | `column-header` | `{ column, count, over }` | 列标题；`count` 为 `total ?? cards.length`，`over` 表示超过 `wip`。 |
+| `lane-header` | `{ lane, index }` | 泳道的标题行（仅在有 `lanes` 时）；默认为泳道的 `title`。 |
 | `column-footer` | `{ column }` | 列底部、卡片下方——例如“加载更多”按钮。有泳道时每列只渲染一次，位于最后一条泳道的底部（标题位于第一条）。没有该插槽时不会生成底部元素。 |
 
 类型：`UidBoardProps`、`BoardColumn`、`BoardCard`、`BoardCardTag`、`BoardAssignee`、`BoardLane`、`BoardMove`、`BoardKey`。

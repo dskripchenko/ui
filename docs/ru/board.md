@@ -95,6 +95,7 @@ function onMove(move: BoardMove): void {
 |---|---|---|
 | `card` | `{ card, column }` | Карточка целиком. |
 | `column-header` | `{ column, count, over }` | Заголовок колонки; `count` — `total ?? cards.length`, `over` — выше `wip`. |
+| `lane-header` | `{ lane, index }` | Строка заголовка дорожки (только с `lanes`); по умолчанию — `title` дорожки. |
 | `column-footer` | `{ column }` | Низ колонки под карточками — например, кнопка «Загрузить ещё». С дорожками выводится один раз на колонку, внизу последней дорожки (заголовок — в первой). Без слота элемента подвала нет. |
 
 Типы: `UidBoardProps`, `BoardColumn`, `BoardCard`, `BoardCardTag`, `BoardAssignee`, `BoardLane`, `BoardMove`, `BoardKey`.

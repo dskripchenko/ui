@@ -95,6 +95,7 @@ While a card is dragged, the columns it may go to are outlined in the accent col
 |---|---|---|
 | `card` | `{ card, column }` | The whole card. |
 | `column-header` | `{ column, count, over }` | The column header; `count` is `total ?? cards.length`, `over` — above `wip`. |
+| `lane-header` | `{ lane, index }` | The title row of a swimlane (only with `lanes`); the lane's `title` by default. |
 | `column-footer` | `{ column }` | The bottom of a column, below its cards — for example a "Load more" button. With lanes it is rendered once per column, at the bottom of the last lane (the header sits in the first one). Without the slot there is no footer element. |
 
 Types: `UidBoardProps`, `BoardColumn`, `BoardCard`, `BoardCardTag`, `BoardAssignee`, `BoardLane`, `BoardMove`, `BoardKey`.

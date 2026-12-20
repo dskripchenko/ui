@@ -89,6 +89,8 @@ const emit = defineEmits<{
 defineSlots<{
   card?(props: { card: BoardCard; column: BoardColumn }): unknown
   'column-header'?(props: { column: BoardColumn; count: number; over: boolean }): unknown
+  /** The title row of a swimlane; the lane's title by default. */
+  'lane-header'?(props: { lane: BoardLane; index: number }): unknown
   /** The bottom of a column, below its cards (with lanes — below the last lane). */
   'column-footer'?(props: { column: BoardColumn }): unknown
 }>()
@@ -277,7 +279,13 @@ function willExceed(column: BoardColumn): boolean {
         v-if="lane"
         class="uid-board__lane-title"
       >
-        {{ lane.title }}
+        <slot
+          name="lane-header"
+          :lane="lane"
+          :index="laneIndex"
+        >
+          {{ lane.title }}
+        </slot>
       </div>
       <div class="uid-board__columns">
         <section

@@ -95,6 +95,7 @@ Während eine Karte gezogen wird, sind die Spalten, in die sie darf, in der Akze
 |---|---|---|
 | `card` | `{ card, column }` | Die ganze Karte. |
 | `column-header` | `{ column, count, over }` | Der Spaltenkopf; `count` ist `total ?? cards.length`, `over` — über `wip`. |
+| `lane-header` | `{ lane, index }` | Die Titelzeile einer Swimlane (nur mit `lanes`); standardmäßig der `title` der Lane. |
 | `column-footer` | `{ column }` | Das untere Ende einer Spalte unter ihren Karten — etwa eine Schaltfläche „Mehr laden“. Mit Lanes wird er einmal pro Spalte gerendert, unten in der letzten Lane (der Kopf sitzt in der ersten). Ohne den Slot gibt es kein Fußelement. |
 
 Typen: `UidBoardProps`, `BoardColumn`, `BoardCard`, `BoardCardTag`, `BoardAssignee`, `BoardLane`, `BoardMove`, `BoardKey`.
