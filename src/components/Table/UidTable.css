@@ -8,7 +8,11 @@
   overflow: hidden;
 }
 
+/* The scroll box clips the rows to the wrap's rounded corners: the wrap itself is only
+   clipped when it is --bordered, and a host that rounds it by its own CSS (the admin
+   list, a bottom-only radius) would show the square row backgrounds over the corner. */
 .uid-table-scroll {
+  border-radius: inherit;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
