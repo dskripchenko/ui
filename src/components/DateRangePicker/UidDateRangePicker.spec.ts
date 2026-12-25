@@ -197,4 +197,13 @@ describe('UidDateRangePicker', () => {
     await wrapper.find('.uid-daterange__trigger').trigger('click')
     expect(wrapper.find('.uid-daterange__panel').exists()).toBe(true)
   })
+
+  it('кнопка очистки не входит в порядок Tab, Backspace на поле очищает', async () => {
+    const wrapper = mount(UidDateRangePicker, {
+      props: { modelValue: { start: '2026-01-01', end: '2026-01-15' } },
+    })
+    expect(wrapper.find('.uid-daterange__clear').attributes('tabindex')).toBe('-1')
+    await wrapper.find('.uid-daterange__trigger').trigger('keydown', { key: 'Backspace' })
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{ start: null, end: null }])
+  })
 })

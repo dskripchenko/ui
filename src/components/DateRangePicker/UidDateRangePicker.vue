@@ -7,6 +7,7 @@ import UidIcon from '../../icons/UidIcon.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import { useFloatingPanel } from '../../composables/useFloatingPanel.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 // Dates are 'YYYY-MM-DD'; with `withTime` they are 'YYYY-MM-DDTHH:mm' (local time).
 export interface DateRange {
@@ -272,7 +273,7 @@ function nextMonth(): void {
   else viewMonth.value++
 }
 
-function clearValue(e: MouseEvent): void {
+function clearValue(e: Event): void {
   e.stopPropagation()
   const next: DateRange = { start: null, end: null }
   model.value = next
@@ -320,6 +321,7 @@ watch(isOpen, (val) => {
 function onTriggerKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
   else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+  else if (isClearKey(e) && props.clearable && (range.value.start || range.value.end) && !isOpen.value) { e.preventDefault(); clearValue(e) }
 }
 
 onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
@@ -361,6 +363,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
         v-if="clearable && (range.start || range.end)"
         type="button"
         class="uid-daterange__clear"
+        tabindex="-1"
         :aria-label="locale.common.clear"
         @click="clearValue"
       >

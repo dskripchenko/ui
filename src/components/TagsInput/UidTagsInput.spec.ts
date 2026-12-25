@@ -116,4 +116,9 @@ describe('UidTagsInput', () => {
     await input.trigger('blur')
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['vue']])
   })
+
+  it('кнопка удаления чипа не входит в порядок Tab', () => {
+    const wrapper = mount(UidTagsInput, { props: { modelValue: ['vue'] } })
+    expect(wrapper.find('.uid-tags-input__chip-remove').attributes('tabindex')).toBe('-1')
+  })
 })

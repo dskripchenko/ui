@@ -117,7 +117,7 @@ function createOption(): void {
   isOpen.value = false
 }
 
-function clearValue(e: MouseEvent): void {
+function clearValue(e: Event): void {
   e.stopPropagation()
   model.value = null
   emit('change', null)
@@ -127,6 +127,10 @@ function clearValue(e: MouseEvent): void {
 
 function onInput(e: Event): void {
   query.value = (e.target as HTMLInputElement).value
+  if (query.value === '' && props.clearable && model.value !== null) {
+    model.value = null
+    emit('change', null)
+  }
   if (!isOpen.value) open()
 }
 
@@ -255,6 +259,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
           v-if="clearable && model !== null"
           type="button"
           class="uid-combobox__clear"
+          tabindex="-1"
           :aria-label="locale.common.clear"
           @click="clearValue"
         >

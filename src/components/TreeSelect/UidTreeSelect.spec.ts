@@ -210,4 +210,26 @@ describe('UidTreeSelect', () => {
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     })
   })
+
+  it('кнопки очистки и удаления чипа не входят в порядок Tab', () => {
+    const wrapper = mount(UidTreeSelect, {
+      props: { nodes, multiple: true, modelValue: ['a', 'b'], clearable: true },
+    })
+    expect(wrapper.find('.uid-tree-select__clear').attributes('tabindex')).toBe('-1')
+    expect(wrapper.find('.uid-tree-select__chip-remove').attributes('tabindex')).toBe('-1')
+  })
+
+  it('Backspace очищает одиночный выбор, а множественный — только Delete', async () => {
+    const single = mount(UidTreeSelect, { props: { nodes, modelValue: 'a', clearable: true } })
+    await single.find('.uid-tree-select__trigger').trigger('keydown', { key: 'Backspace' })
+    expect(single.emitted('update:modelValue')?.[0]).toEqual([null])
+
+    const multi = mount(UidTreeSelect, {
+      props: { nodes, multiple: true, modelValue: ['a', 'b'], clearable: true },
+    })
+    await multi.find('.uid-tree-select__trigger').trigger('keydown', { key: 'Backspace' })
+    expect(multi.emitted('update:modelValue')).toBeUndefined()
+    await multi.find('.uid-tree-select__trigger').trigger('keydown', { key: 'Delete' })
+    expect(multi.emitted('update:modelValue')?.[0]).toEqual([[]])
+  })
 })

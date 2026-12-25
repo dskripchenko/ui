@@ -109,4 +109,17 @@ describe('UidCombobox', () => {
     await input.trigger('keydown', { key: 'Escape' })
     expect(wrapper.find('.uid-combobox__dropdown').exists()).toBe(false)
   })
+
+  it('кнопка очистки не входит в порядок Tab, пустое поле снимает выбор', async () => {
+    const wrapper = mount(UidCombobox, { props: { options, modelValue: 1, clearable: true } })
+    expect(wrapper.find('.uid-combobox__clear').attributes('tabindex')).toBe('-1')
+    await wrapper.find('input').setValue('')
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+  })
+
+  it('пустое поле без clearable выбор не снимает', async () => {
+    const wrapper = mount(UidCombobox, { props: { options, modelValue: 1, clearable: false } })
+    await wrapper.find('input').setValue('')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
 })

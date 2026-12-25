@@ -8,6 +8,7 @@ import { useLocale } from '../../composables/useLocale.js'
 import { useFloatingPanel } from '../../composables/useFloatingPanel.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
 import { maskDateText, parseDateText } from '../../utils/dateText.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 export interface UidDatePickerProps {
   /** Control height of the shared size scale (`--uid-size-sm|md|lg`). */
@@ -274,7 +275,7 @@ function nextMonth() {
   else viewMonth.value++
 }
 
-function clearValue(e: MouseEvent) {
+function clearValue(e: Event) {
   e.stopPropagation()
   draft.value = null
   invalid.value = false
@@ -298,6 +299,7 @@ watch(isOpen, (val) => {
 function onTriggerKeydown(e: KeyboardEvent) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
   else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+  else if (isClearKey(e) && model.value && !props.disabled && !isOpen.value) { e.preventDefault(); clearValue(e) }
 }
 
 onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
@@ -356,6 +358,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
           v-if="model"
           type="button"
           class="uid-datepicker__clear"
+          tabindex="-1"
           :aria-label="locale.common.clear"
           @click="clearValue"
         >
@@ -365,6 +368,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
           v-if="editable"
           type="button"
           class="uid-datepicker__toggle"
+          tabindex="-1"
           aria-haspopup="dialog"
           :aria-expanded="isOpen"
           :aria-label="locale.datePicker.dialog"

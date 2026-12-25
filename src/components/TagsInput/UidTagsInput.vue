@@ -170,6 +170,7 @@ function focusInput(): void {
           v-if="!disabled"
           type="button"
           class="uid-tags-input__chip-remove"
+          tabindex="-1"
           :aria-label="locale.tagsInput.remove(tag)"
           @click.stop="removeAt(idx)"
         >×</button>

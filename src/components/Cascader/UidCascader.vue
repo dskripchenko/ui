@@ -7,6 +7,7 @@ import { ChevronDown, ChevronRight, X } from 'lucide-vue-next'
 import UidIcon from '../../icons/UidIcon.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 export type CascaderValue = string | number
 
@@ -252,7 +253,7 @@ function pathFromValues(values: CascaderValue[]): CascaderOption[] {
   return result
 }
 
-function clearValue(e: MouseEvent): void {
+function clearValue(e: Event): void {
   e.stopPropagation()
   model.value = []
   emit('change', [], [])
@@ -261,6 +262,7 @@ function clearValue(e: MouseEvent): void {
 function onTriggerKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
   else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+  else if (isClearKey(e) && props.clearable && model.value.length > 0 && !isOpen.value) { e.preventDefault(); clearValue(e) }
 }
 
 function onOutsideClick(e: PointerEvent): void {
@@ -339,6 +341,7 @@ function isSelected(opt: CascaderOption, level: number): boolean {
           v-if="clearable && model.length > 0"
           type="button"
           class="uid-cascader__clear"
+          tabindex="-1"
           :aria-label="locale.common.clear"
           @click="clearValue"
         >

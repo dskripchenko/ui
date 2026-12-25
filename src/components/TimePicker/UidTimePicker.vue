@@ -7,6 +7,7 @@ import UidIcon from '../../icons/UidIcon.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import { useFloatingPanel } from '../../composables/useFloatingPanel.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 export interface UidTimePickerProps {
   /** Control height of the shared size scale (`--uid-size-sm|md|lg`). */
@@ -144,7 +145,7 @@ function setNow(): void {
   }
 }
 
-function clearValue(e: MouseEvent): void {
+function clearValue(e: Event): void {
   e.stopPropagation()
   model.value = null
   emit('change', null)
@@ -158,6 +159,7 @@ function onOutsideClick(e: PointerEvent): void {
 function onTriggerKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
   else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+  else if (isClearKey(e) && props.clearable && model.value && !isOpen.value) { e.preventDefault(); clearValue(e) }
 }
 
 function onColumnKeydown(e: KeyboardEvent, field: 'h' | 'm' | 's', list: number[]): void {
@@ -273,6 +275,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
         v-if="clearable && model"
         type="button"
         class="uid-timepicker__clear"
+        tabindex="-1"
         :aria-label="locale.common.clear"
         @click="clearValue"
       >

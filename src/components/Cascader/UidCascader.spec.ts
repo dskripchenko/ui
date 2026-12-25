@@ -246,4 +246,13 @@ describe('UidCascader', () => {
       expect(first.attributes('aria-expanded')).toBe('false')
     })
   })
+
+  it('кнопка очистки не входит в порядок Tab, Delete на поле очищает', async () => {
+    const wrapper = mount(UidCascader, {
+      props: { options, modelValue: ['ru', 'msk', 'tverskoy'] },
+    })
+    expect(wrapper.find('.uid-cascader__clear').attributes('tabindex')).toBe('-1')
+    await wrapper.find('.uid-cascader__trigger').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([[]])
+  })
 })
