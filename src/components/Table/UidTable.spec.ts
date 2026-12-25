@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -456,6 +458,13 @@ describe('UidTable: header slots', () => {
     expect(head.find('.uid-table__sort-icon').exists()).toBe(true)
     await head.trigger('click')
     expect(wrapper.emitted('update:sortKey')?.[0]).toEqual(['name'])
+  })
+
+  it('clips the rows to the rounded corners of the wrap', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/components/Table/UidTable.css'), 'utf8')
+    const rule = css.match(/\.uid-table-scroll\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/border-radius:\s*inherit/)
+    expect(rule).toMatch(/overflow-x:\s*auto/)
   })
 })
 
