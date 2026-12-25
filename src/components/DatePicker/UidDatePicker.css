@@ -35,6 +35,53 @@
   pointer-events: none;
 }
 
+.uid-datepicker__trigger--editable {
+  cursor: text;
+  user-select: auto;
+}
+
+.uid-datepicker__trigger--editable:focus-within {
+  border-color: var(--uid-color-primary);
+  box-shadow: var(--uid-focus-ring, 0 0 0 3px var(--uid-color-primary-subtle));
+}
+
+.uid-datepicker--invalid .uid-datepicker__trigger,
+.uid-datepicker--invalid .uid-datepicker__trigger:focus-within {
+  border-color: var(--uid-danger);
+}
+
+.uid-datepicker__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--uid-font-size-base, 16px);
+  color: var(--uid-color-text);
+}
+
+.uid-datepicker__input::placeholder {
+  color: var(--uid-color-text-tertiary);
+}
+
+.uid-datepicker__toggle {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: var(--uid-radius-sm, 4px);
+  cursor: pointer;
+  color: inherit;
+}
+
+.uid-datepicker__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--uid-focus-ring, 0 0 0 3px var(--uid-color-primary-subtle));
+}
+
 .uid-datepicker__value {
   flex: 1;
   font-size: var(--uid-font-size-base, 16px);

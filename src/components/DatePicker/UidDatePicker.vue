@@ -7,6 +7,7 @@ import UidIcon from '../../icons/UidIcon.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import { useFloatingPanel } from '../../composables/useFloatingPanel.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { maskDateText, parseDateText } from '../../utils/dateText.js'
 
 export interface UidDatePickerProps {
   /** Control height of the shared size scale (`--uid-size-sm|md|lg`). */
@@ -16,6 +17,8 @@ export interface UidDatePickerProps {
   disabled?: boolean
   placeholder?: string
   format?: (date: Date) => string
+  /** The value is a text field: a date can be typed or pasted (DD.MM.YYYY, YYYY-MM-DD, 8 digits); the calendar opens by its button. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<UidDatePickerProps>(), {
@@ -24,7 +27,13 @@ const props = withDefaults(defineProps<UidDatePickerProps>(), {
   max: undefined,
   disabled: false,
   format: undefined,
+  editable: false,
 })
+
+const emit = defineEmits<{
+  /** Editable only: the text left in the field is not a date inside `min`/`max`; the value is cleared. */
+  invalid: [text: string]
+}>()
 
 // A name given to the control (aria-label) belongs on its trigger, the combobox.
 defineOptions({ inheritAttrs: false })
@@ -40,6 +49,7 @@ const model = defineModel<string | null>({ default: null })
 const isOpen = ref(false)
 const containerRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)
+const inputRef = ref<HTMLInputElement | null>(null)
 const gridRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
 const { panelStyle, containsTarget } = useFloatingPanel(triggerRef, panelRef, isOpen)
@@ -68,6 +78,71 @@ function formatDisplay(s: string): string {
 }
 
 const displayValue = computed(() => model.value ? formatDisplay(model.value) : '')
+
+const draft = ref<string | null>(null)
+const invalid = ref(false)
+const inputText = computed(() => draft.value ?? displayValue.value)
+
+function inRange(iso: string): boolean {
+  return !isDisabled(iso)
+}
+
+function commitDraft(): void {
+  const text = draft.value
+  if (text === null) return
+  if (text.trim() === '') {
+    draft.value = null
+    invalid.value = false
+    model.value = null
+    return
+  }
+  const iso = parseDateText(text)
+  if (iso && inRange(iso)) {
+    invalid.value = false
+    draft.value = null
+    model.value = iso
+    return
+  }
+  invalid.value = true
+  model.value = null
+  emit('invalid', text)
+}
+
+function onInput(e: Event): void {
+  const el = e.target as HTMLInputElement
+  const previous = draft.value ?? displayValue.value
+  const text = maskDateText(el.value, previous)
+  el.value = text
+  draft.value = text
+  invalid.value = false
+  if (text.trim() === '') {
+    commitDraft()
+    return
+  }
+  const iso = parseDateText(text)
+  if (iso && inRange(iso)) model.value = iso
+}
+
+function onInputKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Enter') commitDraft()
+  else if (e.key === 'ArrowDown' && (e.altKey || !isOpen.value)) { e.preventDefault(); open() }
+  else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+}
+
+function onInputBlur(): void {
+  if (!isOpen.value) commitDraft()
+}
+
+watch(model, (value) => {
+  if (draft.value === null) return
+  if (value === null && invalid.value) return
+  if (value !== parseDateText(draft.value)) {
+    draft.value = null
+    invalid.value = false
+  }
+})
+
+const focusTarget = (): HTMLElement | null => (props.editable ? inputRef.value : triggerRef.value)
 
 interface CalendarDay {
   date: Date
@@ -167,7 +242,7 @@ function onGridKeydown(e: KeyboardEvent): void {
       e.stopPropagation()
       e.preventDefault()
       close()
-      triggerRef.value?.focus()
+      focusTarget()?.focus()
       break
   }
 }
@@ -182,9 +257,11 @@ function toggle() {
 
 function selectDay(day: CalendarDay) {
   if (isDisabled(day.iso)) return
+  draft.value = null
+  invalid.value = false
   model.value = day.iso
   close()
-  triggerRef.value?.focus()
+  focusTarget()?.focus()
 }
 
 function prevMonth() {
@@ -199,12 +276,18 @@ function nextMonth() {
 
 function clearValue(e: MouseEvent) {
   e.stopPropagation()
+  draft.value = null
+  invalid.value = false
   model.value = null
+  if (props.editable) inputRef.value?.focus()
 }
 
 function onOutsideClick(e: PointerEvent) {
   const target = e.target as Node
-  if (!containerRef.value?.contains(target) && !containsTarget(target)) close()
+  if (!containerRef.value?.contains(target) && !containsTarget(target)) {
+    close()
+    if (props.editable) commitDraft()
+  }
 }
 
 watch(isOpen, (val) => {
@@ -225,22 +308,44 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
     v-bind="rootAttrs()"
     ref="containerRef"
     class="uid-datepicker"
-    :class="[`uid-datepicker--${size}`, { 'uid-datepicker--open': isOpen, 'uid-datepicker--disabled': disabled }]"
+    :class="[`uid-datepicker--${size}`, { 'uid-datepicker--open': isOpen, 'uid-datepicker--disabled': disabled, 'uid-datepicker--invalid': invalid }]"
   >
     <div
       ref="triggerRef"
       class="uid-datepicker__trigger"
-      role="combobox"
-      tabindex="0"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
-      :aria-label="placeholderText"
-      :aria-disabled="disabled"
-      v-bind="namingAttrs()"
-      @click="toggle"
-      @keydown="onTriggerKeydown"
+      :class="{ 'uid-datepicker__trigger--editable': editable }"
+      :role="editable ? undefined : 'combobox'"
+      :tabindex="editable ? undefined : 0"
+      :aria-haspopup="editable ? undefined : 'dialog'"
+      :aria-expanded="editable ? undefined : isOpen"
+      :aria-label="editable ? undefined : placeholderText"
+      :aria-disabled="editable ? undefined : disabled"
+      v-bind="editable ? undefined : namingAttrs()"
+      @click="editable ? undefined : toggle()"
+      @keydown="editable ? undefined : onTriggerKeydown($event)"
     >
+      <input
+        v-if="editable"
+        ref="inputRef"
+        type="text"
+        class="uid-datepicker__input"
+        role="combobox"
+        autocomplete="off"
+        inputmode="numeric"
+        aria-haspopup="dialog"
+        :aria-expanded="isOpen"
+        :aria-label="placeholderText"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :placeholder="placeholderText"
+        :disabled="disabled"
+        :value="inputText"
+        v-bind="namingAttrs()"
+        @input="onInput"
+        @keydown="onInputKeydown"
+        @blur="onInputBlur"
+      >
       <span
+        v-else
         class="uid-datepicker__value"
         :class="{ 'uid-datepicker__value--placeholder': !model }"
       >
@@ -256,7 +361,26 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
         >
           ×
         </button>
+        <button
+          v-if="editable"
+          type="button"
+          class="uid-datepicker__toggle"
+          aria-haspopup="dialog"
+          :aria-expanded="isOpen"
+          :aria-label="locale.datePicker.dialog"
+          :disabled="disabled"
+          @click="toggle"
+        >
+          <UidIcon
+            :icon="ChevronDown"
+            :size="16"
+            class="uid-datepicker__chevron"
+            :class="{ 'uid-datepicker__chevron--open': isOpen }"
+            aria-hidden="true"
+          />
+        </button>
         <UidIcon
+          v-else
           :icon="ChevronDown"
           :size="16"
           class="uid-datepicker__chevron"
