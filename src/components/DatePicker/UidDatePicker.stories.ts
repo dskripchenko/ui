@@ -66,6 +66,22 @@ export const CustomFormat: Story = {
   }),
 }
 
+export const Editable: Story = {
+  render: (args) => ({
+    components: { UidDatePicker },
+    setup: () => ({ args, value: ref<string | null>(null), wrong: ref('') }),
+    template: `
+      <div style="max-width: 280px;">
+        <UidDatePicker v-bind="args" v-model="value" editable @invalid="wrong = $event" />
+        <p style="font-size: 13px; color: var(--uid-color-text-secondary); margin: 8px 0 0;">
+          Значение: {{ value ?? '—' }}<span v-if="wrong"> (не дата: {{ wrong }})</span>
+        </p>
+      </div>
+    `,
+  }),
+  args: {},
+}
+
 export const Disabled: Story = {
   render: (args) => ({
     components: { UidDatePicker },
