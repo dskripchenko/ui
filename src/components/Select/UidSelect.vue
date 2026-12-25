@@ -7,6 +7,7 @@ import UidIcon from '../../icons/UidIcon.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import { usePopover } from '../../composables/usePopover.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 export interface SelectOption {
   value: string | number
@@ -236,7 +237,7 @@ function removeValue(value: SelectValue, e?: Event) {
   nextTick(() => updatePopover())
 }
 
-function clearValue(e: MouseEvent) {
+function clearValue(e: Event) {
   e.stopPropagation()
   if (props.multiple) {
     setMultiple([])
@@ -269,6 +270,9 @@ function onTriggerKeydown(e: KeyboardEvent) {
   } else if (e.key === 'Backspace' && props.multiple && selectedValues.value.length > 0) {
     e.preventDefault()
     removeValue(selectedValues.value[selectedValues.value.length - 1])
+  } else if (isClearKey(e) && props.clearable && hasValue.value && !isOpen.value) {
+    e.preventDefault()
+    clearValue(e)
   }
 }
 
@@ -373,6 +377,7 @@ onUnmounted(() => {
           v-if="clearable && hasValue"
           type="button"
           class="uid-select__clear"
+          tabindex="-1"
           :aria-label="locale.common.clear"
           @click="clearValue"
         >

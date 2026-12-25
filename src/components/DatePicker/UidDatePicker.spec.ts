@@ -209,4 +209,32 @@ describe('UidDatePicker editable', () => {
     expect(wrapper.find('.uid-datepicker__input').exists()).toBe(false)
     expect(wrapper.find('.uid-datepicker__trigger').attributes('role')).toBe('combobox')
   })
+
+  it('кнопка очистки не входит в порядок Tab', () => {
+    const wrapper = mount(UidDatePicker, { props: { modelValue: '2025-04-15' } })
+    expect(wrapper.find('.uid-datepicker__clear').attributes('tabindex')).toBe('-1')
+  })
+
+  it('Delete и Backspace на поле очищают значение', async () => {
+    for (const k of ['Delete', 'Backspace']) {
+      const wrapper = mount(UidDatePicker, { props: { modelValue: '2025-04-15' } })
+      await wrapper.find('.uid-datepicker__trigger').trigger('keydown', { key: k })
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+    }
+  })
+
+  it('Delete на пустом или заблокированном поле ничего не делает', async () => {
+    const empty = mount(UidDatePicker)
+    await empty.find('.uid-datepicker__trigger').trigger('keydown', { key: 'Delete' })
+    expect(empty.emitted('update:modelValue')).toBeUndefined()
+    const disabled = mount(UidDatePicker, { props: { modelValue: '2025-04-15', disabled: true } })
+    await disabled.find('.uid-datepicker__trigger').trigger('keydown', { key: 'Delete' })
+    expect(disabled.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('в editable кнопки очистки и календаря не входят в порядок Tab', () => {
+    const wrapper = mountEditable({ modelValue: '2025-04-15' })
+    expect(wrapper.find('.uid-datepicker__clear').attributes('tabindex')).toBe('-1')
+    expect(wrapper.find('.uid-datepicker__toggle').attributes('tabindex')).toBe('-1')
+  })
 })

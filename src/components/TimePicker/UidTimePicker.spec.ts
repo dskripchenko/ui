@@ -80,4 +80,11 @@ describe('UidTimePicker', () => {
     const firstCol = wrapper.find('.uid-timepicker__column')
     expect(firstCol.findAll('.uid-timepicker__cell')).toHaveLength(12)
   })
+
+  it('кнопка очистки не входит в порядок Tab, Delete на поле очищает', async () => {
+    const wrapper = mount(UidTimePicker, { props: { modelValue: '10:00', clearable: true } })
+    expect(wrapper.find('.uid-timepicker__clear').attributes('tabindex')).toBe('-1')
+    await wrapper.find('.uid-timepicker__trigger').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+  })
 })

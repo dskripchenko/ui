@@ -9,6 +9,7 @@ import UidTreeView from '../TreeView/UidTreeView.vue'
 import { useLocale } from '../../composables/useLocale.js'
 import type { TreeNode, TreeKey } from '../TreeView/context.js'
 import { useTriggerAttrs } from '../../composables/useControlAttrs.js'
+import { isClearKey } from '../../utils/clearKey.js'
 
 export interface UidTreeSelectProps {
   /** Control height of the shared size scale (`--uid-size-sm|md|lg`). */
@@ -174,7 +175,7 @@ function onSelect(node: TreeNode): void {
   }
 }
 
-function clearValue(e: MouseEvent): void {
+function clearValue(e: Event): void {
   e.stopPropagation()
   const next = isMulti.value ? [] : null
   model.value = next
@@ -193,6 +194,7 @@ function removeTag(e: MouseEvent, key: TreeKey): void {
 function onTriggerKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
   else if (e.key === 'Escape' && isOpen.value) { e.stopPropagation(); close() }
+  else if (isClearKey(e, !isMulti.value) && props.clearable && selectedKeys.value.length > 0 && !isOpen.value) { e.preventDefault(); clearValue(e) }
 }
 
 function onOutsideClick(e: PointerEvent): void {
@@ -259,6 +261,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
             <button
               type="button"
               class="uid-tree-select__chip-remove"
+              tabindex="-1"
               :aria-label="locale.treeSelect.removeTag(node.label)"
               @click.stop="removeTag($event, node.key)"
             >×</button>
@@ -286,6 +289,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onOutsideClick))
           v-if="clearable && selectedKeys.length > 0"
           type="button"
           class="uid-tree-select__clear"
+          tabindex="-1"
           :aria-label="locale.common.clear"
           @click="clearValue"
         >

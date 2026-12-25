@@ -285,4 +285,17 @@ describe('UidSelect v-model', () => {
 
     expectTypeOf<Update<boolean>>().parameter(0).toEqualTypeOf<SelectValue | SelectValue[] | null>()
   })
+
+  it('кнопка очистки не входит в порядок Tab, Delete на поле очищает', async () => {
+    const wrapper = mount(UidSelect, { props: { options, modelValue: 'ru', clearable: true }, attachTo: document.body })
+    expect(wrapper.find('.uid-select__clear').attributes('tabindex')).toBe('-1')
+    await wrapper.find('.uid-select__trigger').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+  })
+
+  it('Delete без clearable значение не трогает', async () => {
+    const wrapper = mount(UidSelect, { props: { options, modelValue: 'ru' }, attachTo: document.body })
+    await wrapper.find('.uid-select__trigger').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
 })
