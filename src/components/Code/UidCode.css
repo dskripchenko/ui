@@ -60,10 +60,17 @@
   color: var(--uid-color-success);
 }
 
+/* The body is the only scroller: the line numbers and the code move together. */
 .uid-code__body {
   display: flex;
   overflow: auto;
   max-height: var(--uid-code-max-height, none);
+}
+
+/* With max-height the flex line is as tall as the body, so the items would be
+   squeezed to it and overflow; they keep their content height instead. */
+.uid-code__body > * {
+  min-height: min-content;
 }
 
 .uid-code__line-numbers {
@@ -76,6 +83,10 @@
   border-right: 1px solid var(--uid-code-border);
   display: flex;
   flex-direction: column;
+  /* Stays in view while a long line scrolls sideways under it. */
+  position: sticky;
+  left: 0;
+  z-index: 1;
 }
 
 .uid-code__line-number {
@@ -92,9 +103,8 @@
   font-size: inherit;
   line-height: inherit;
   white-space: pre;
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
-  overflow: auto;
 }
 
 .uid-code__pre code {
@@ -129,6 +139,7 @@
 
 /* Wrap mode */
 .uid-code--wrap .uid-code__pre {
+  flex: 1 1 0;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -186,5 +197,6 @@
 @media print {
   .uid-code__copy { display: none !important; }
   .uid-code__body { overflow: visible; max-height: none; }
-  .uid-code__pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .uid-code__pre { flex: 1 1 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .uid-code__line-numbers { position: static; }
 }
