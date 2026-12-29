@@ -24,6 +24,11 @@ export interface UidNumberInputProps {
   id?: string
   controls?: boolean
   centered?: boolean
+  /**
+   * Pull a typed value back into `min`/`max` when the field loses focus. Off, the typed value is kept
+   * (for a server-side check to answer), while the steppers and the arrow keys still stay in range.
+   */
+  clampOnBlur?: boolean
 }
 
 defineOptions({ inheritAttrs: false })
@@ -40,6 +45,7 @@ const props = withDefaults(defineProps<UidNumberInputProps>(), {
   required: false,
   controls: true,
   centered: false,
+  clampOnBlur: true,
 })
 
 const emit = defineEmits<{
@@ -109,8 +115,8 @@ function onInput(e: Event): void {
 
 function onBlur(e: FocusEvent): void {
   if (model.value !== null) {
-    const clamped = round(clamp(model.value))
-    if (clamped !== model.value) commit(clamped)
+    const settled = round(props.clampOnBlur ? clamp(model.value) : model.value)
+    if (settled !== model.value) commit(settled)
   }
   emit('blur', e)
 }

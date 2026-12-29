@@ -44,6 +44,24 @@ export const WithMinMax: Story = {
   }),
 }
 
+export const KeepsTypedValue: Story = {
+  render: () => ({
+    components: { UidNumberInput },
+    setup: () => ({ qty: ref<number | null>(-1) }),
+    template: `
+      <UidNumberInput
+        v-model="qty"
+        label="Typed value stays"
+        :min="0"
+        :max="10"
+        :clamp-on-blur="false"
+        hint="Not pulled into 0..10 on blur; the buttons stay in range"
+        style="width:240px"
+      />
+    `,
+  }),
+}
+
 export const Decimal: Story = {
   render: () => ({
     components: { UidNumberInput },

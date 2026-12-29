@@ -43,6 +43,28 @@ describe('UidNumberInput', () => {
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([10])
   })
 
+  it('keeps a typed value outside min and max on blur when clampOnBlur is off', async () => {
+    const wrapper = mount(UidNumberInput, { props: { modelValue: -1, min: 0, clampOnBlur: false } })
+    await wrapper.find('input').trigger('blur')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    expect(wrapper.emitted('blur')).toHaveLength(1)
+  })
+
+  it('still rounds to precision on blur when clampOnBlur is off', async () => {
+    const wrapper = mount(UidNumberInput, { props: { modelValue: 1.234, precision: 1, clampOnBlur: false } })
+    await wrapper.find('input').trigger('blur')
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([1.2])
+  })
+
+  it('keeps the steppers and arrow keys in range when clampOnBlur is off', async () => {
+    const wrapper = mount(UidNumberInput, { props: { modelValue: -5, min: 0, max: 3, clampOnBlur: false } })
+    await wrapper.findAll('button')[1].trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([0])
+    await wrapper.setProps({ modelValue: 50 })
+    await wrapper.find('input').trigger('keydown', { key: 'ArrowDown' })
+    expect(wrapper.emitted('update:modelValue')?.[1]).toEqual([3])
+  })
+
   it('инкремент через ArrowUp', async () => {
     const wrapper = mount(UidNumberInput, { props: { modelValue: 1 } })
     await wrapper.find('input').trigger('keydown', { key: 'ArrowUp' })
