@@ -129,6 +129,15 @@
   /* The halo of a focused field (box-shadow). */
   --uid-focus-ring:            0 0 0 3px var(--uid-color-primary-subtle);
   --uid-color-focus-ring:      var(--uid-accent);
+  /* Keyboard focus as a soft halo in the focus colour, with no line. It follows
+     --uid-color-focus-ring, so it goes away with it after a pointer click. The inset form is for
+     controls whose ring sits inside them (a negative outline-offset). */
+  --uid-focus-glow:
+    0 0 0 3px color-mix(in srgb, var(--uid-color-focus-ring) 24%, transparent),
+    0 0 14px 3px color-mix(in srgb, var(--uid-color-focus-ring) 34%, transparent);
+  --uid-focus-glow-inset:
+    inset 0 0 0 2px color-mix(in srgb, var(--uid-color-focus-ring) 30%, transparent),
+    inset 0 0 8px 1px color-mix(in srgb, var(--uid-color-focus-ring) 40%, transparent);
 
   --uid-color-danger:          var(--uid-danger);
   --uid-color-danger-subtle:   var(--uid-danger-subtle);

@@ -209,8 +209,9 @@
 .uid-markdown__toc a:hover { color: var(--uid-markdown-link); }
 
 .uid-markdown__toc a:focus-visible {
-  outline: 2px solid var(--uid-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
   border-radius: var(--uid-radius-sm);
 }
 

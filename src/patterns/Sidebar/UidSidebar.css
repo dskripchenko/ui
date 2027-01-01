@@ -96,8 +96,9 @@ button.uid-sidebar-item {
 }
 
 .uid-sidebar-item:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  box-shadow: var(--uid-focus-glow-inset);
 }
 
 .uid-sidebar-item__icon {
@@ -294,8 +295,9 @@ button.uid-sidebar-item {
 }
 
 .uid-sidebar-item__actions button:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-pattern-sidebar--collapsed .uid-sidebar-item__suffix,
@@ -353,8 +355,9 @@ span.uid-sidebar-section__toggle {
 }
 
 .uid-sidebar-section__toggle:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-sidebar-section__chevron {
@@ -440,8 +443,9 @@ span.uid-sidebar-section__toggle {
 }
 
 .uid-sidebar-section__rail:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-sidebar-section__rail-count {
@@ -501,8 +505,9 @@ span.uid-sidebar-section__toggle {
 }
 
 .uid-sidebar-jump:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-sidebar-jump__label {

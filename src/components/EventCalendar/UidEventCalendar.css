@@ -33,7 +33,7 @@
 .uid-event-calendar__tab:focus-visible,
 .uid-event-calendar__lock:focus-visible,
 .uid-event-calendar__day:focus-visible,
-.uid-event-calendar__chip:focus-visible { outline: 2px solid var(--uid-color-focus-ring); outline-offset: 1px; }
+.uid-event-calendar__chip:focus-visible { outline: 2px solid transparent; outline-offset: 1px; box-shadow: var(--uid-focus-glow); }
 .uid-event-calendar__source { display: flex; flex-direction: column; gap: 6px; }
 .uid-event-calendar__code {
   width: 100%;
@@ -93,7 +93,8 @@
   background: linear-gradient(135deg, transparent 46%, var(--uid-color-text-tertiary) 46% 54%, transparent 54%), var(--uid-color-surface-raised);
 }
 .uid-event-calendar__swatch--on { border-color: var(--uid-surface-base); box-shadow: 0 0 0 2px var(--uid-color-text-primary); }
-.uid-event-calendar__swatch:focus-visible { outline: 2px solid var(--uid-color-focus-ring); outline-offset: 3px; }
+.uid-event-calendar__swatch:focus-visible { outline: 2px solid transparent; outline-offset: 3px; box-shadow: 0 0 0 1px var(--uid-color-border), var(--uid-focus-glow); }
+.uid-event-calendar__swatch--on:focus-visible { box-shadow: 0 0 0 2px var(--uid-color-text-primary), var(--uid-focus-glow); }
 .uid-event-calendar__skipped { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .uid-event-calendar__chip {
   padding: 1px 8px;

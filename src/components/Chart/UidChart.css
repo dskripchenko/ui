@@ -51,7 +51,8 @@
 }
 
 .uid-chart__plot:focus-visible {
-  box-shadow: 0 0 0 2px var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-chart__svg {

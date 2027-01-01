@@ -46,8 +46,9 @@
 }
 
 .uid-pagination__btn:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-pagination__ellipsis {
@@ -95,8 +96,9 @@
 }
 
 .uid-load-more__btn:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 /* Infinite scroll */
@@ -130,6 +132,7 @@
 }
 
 .uid-page-size__select:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }

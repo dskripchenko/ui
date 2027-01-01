@@ -139,17 +139,21 @@ Icons in `lg` stay 20px — bumping to 24px throws off visual balance with the t
   - `:hover`, `:focus-visible`, `:active` — pseudo-classes.
   - `disabled` — `disabled` attribute or `[aria-disabled="true"]`, not a class.
   - `loading`, `selected`, `expanded` — `data-*` attributes or modifier classes.
-- Focus ring — always `:focus-visible` (not `:focus`). One uniform style across the kit:
+- Focus ring — always `:focus-visible` (not `:focus`). One uniform style across the kit: a soft glow, no line. The outline stays but is transparent, so forced-colors mode (which drops `box-shadow`) still paints a ring. Use `--uid-focus-glow`, or `--uid-focus-glow-inset` when the ring sits inside the control (negative `outline-offset`). Both follow `--uid-color-focus-ring`, which is transparent after a pointer click:
   ```css
   .uid-button:focus-visible {
-    outline: 2px solid var(--uid-accent);
+    outline: 2px solid transparent;
     outline-offset: 2px;
+    box-shadow: var(--uid-focus-glow);
     border-radius: inherit;
   }
   .uid-input--error:focus-visible {
-    outline-color: var(--uid-danger);
+    box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--uid-danger) 24%, transparent),
+    0 0 14px 3px color-mix(in srgb, var(--uid-danger) 34%, transparent);
   }
   ```
+  A control that has its own `box-shadow` lists it first: `box-shadow: var(--uid-shadow-md), var(--uid-focus-glow);`.
 
 ### CSS file template
 
@@ -180,8 +184,9 @@ Icons in `lg` stay 20px — bumping to 24px throws off visual balance with the t
 .uid-button:hover { background: var(--uid-button-bg-hover); }
 
 .uid-button:focus-visible {
-  outline: 2px solid var(--uid-accent);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-button[disabled],
@@ -240,7 +245,9 @@ Always `transition: <prop> var(--uid-duration-fast) var(--uid-ease-out)`.
 For form controls (`UidInput`, `UidSelect`, `UidTextarea`):
 ```css
 .uid-input--error { border-color: var(--uid-danger); }
-.uid-input--error:focus-visible { outline-color: var(--uid-danger); }
+.uid-input--error:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--uid-danger) 24%, transparent);
+}
 ```
 
 An error always comes with text — colour alone isn't enough for a11y.

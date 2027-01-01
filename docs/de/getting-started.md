@@ -59,7 +59,7 @@ Ohne Attribut gilt das Light-Theme. Mehr in [Theming](./theming.md) zu Theme-Wec
 
 ## Fokusring
 
-Elemente des Kits zeigen bei Tastaturfokus einen Ring (`:focus-visible`). Browser zeigen ihn auch auf einem zuvor angeklickten Element, sobald eine Modifikatortaste gedrückt wird; rufen Sie `trackFocusModality()` einmal beim Start auf, dann bleibt der Ring verborgen, bis eine andere Taste als ein Modifikator gedrückt wird:
+Elemente des Kits zeigen bei Tastaturfokus einen Ring (`:focus-visible`). Browser zeigen ihn auch auf einem zuvor angeklickten Element, sobald eine Modifikatortaste gedrückt wird; rufen Sie `trackFocusModality()` einmal beim Start auf, dann bleibt der Ring verborgen, bis eine andere Taste als ein Modifikator gedrückt wird. Der Ring ist ein weiches Leuchten ohne Linie: das Token `--uid-focus-glow` (`--uid-focus-glow-inset` für Elemente, die nach innen leuchten) in der Farbe `--uid-color-focus-ring`. Im forced-colors-Modus zeichnet der Browser stattdessen eine einfache Kontur:
 
 ```ts
 import { trackFocusModality } from '@dskripchenko/ui'

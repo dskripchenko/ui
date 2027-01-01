@@ -52,8 +52,9 @@
 
 .uid-product-switcher__item:focus-visible,
 .uid-product-switcher__toggle:focus-visible {
-  outline: 2px solid var(--uid-accent);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-product-switcher__letter {

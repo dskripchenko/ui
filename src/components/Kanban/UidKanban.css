@@ -64,8 +64,9 @@
 .uid-kanban__add-lane:focus-visible,
 .uid-kanban__lock:focus-visible,
 .uid-kanban__add:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 .uid-kanban__column-head { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
 .uid-kanban__column-title { font-weight: var(--uid-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -129,7 +130,7 @@
   cursor: zoom-in;
 }
 .uid-kanban__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.uid-kanban__thumb:focus-visible { outline: 2px solid var(--uid-color-focus-ring); outline-offset: 1px; }
+.uid-kanban__thumb:focus-visible { outline: 2px solid transparent; outline-offset: 1px; box-shadow: var(--uid-focus-glow); }
 .uid-kanban__description img { max-width: 100%; height: auto; border-radius: var(--uid-radius-md); cursor: zoom-in; }
 .uid-kanban__description a img { cursor: pointer; }
 .uid-kanban__lightbox { display: flex; flex-direction: column; align-items: center; gap: 8px; }

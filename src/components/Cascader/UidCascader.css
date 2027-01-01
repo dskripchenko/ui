@@ -210,8 +210,9 @@
 }
 
 .uid-cascader__option:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  box-shadow: var(--uid-focus-glow-inset);
 }
 
 .uid-cascader__option--disabled {

@@ -214,6 +214,7 @@
 .uid-emoji-picker__cell:focus-visible,
 .uid-emoji-picker__tone-button:focus-visible,
 .uid-emoji-picker__tone-option:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }

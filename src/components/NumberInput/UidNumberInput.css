@@ -98,8 +98,9 @@
 }
 
 .uid-number-input__btn:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  box-shadow: var(--uid-focus-glow-inset);
 }
 
 .uid-number-input__hint {

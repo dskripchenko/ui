@@ -24,8 +24,11 @@
 
 .uid-media__button:focus-visible,
 .uid-media-menu__item:focus-visible {
-  outline: 2px solid var(--uid-media-focus, var(--uid-color-focus-ring, currentColor));
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 40%, transparent),
+    inset 0 0 8px 1px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 45%, transparent);
 }
 
 .uid-media__button--active {
@@ -131,8 +134,11 @@
 }
 
 .uid-media__volume-range:focus-visible {
-  outline: 2px solid var(--uid-media-focus, var(--uid-color-focus-ring, currentColor));
+  outline: 2px solid transparent;
   outline-offset: 4px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 30%, transparent),
+    0 0 12px 3px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 40%, transparent);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -252,8 +258,11 @@
 }
 
 .uid-media-scrubber--wave:focus-visible {
-  outline: 2px solid var(--uid-media-focus, var(--uid-color-focus-ring, currentColor));
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 30%, transparent),
+    0 0 12px 3px color-mix(in srgb, var(--uid-media-focus, var(--uid-color-focus-ring, currentColor)) 40%, transparent);
 }
 
 .uid-media-scrubber__placeholder {
