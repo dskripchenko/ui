@@ -59,7 +59,7 @@ import { Check } from '@dskripchenko/ui/icons'
 
 ## 焦点环
 
-套件控件在键盘焦点时显示焦点环（`:focus-visible`）。浏览器在刚点击过的元素上按下修饰键时也会显示它；在启动时调用一次 `trackFocusModality()`，在按下修饰键以外的按键之前焦点环保持隐藏：
+套件控件在键盘焦点时显示焦点环（`:focus-visible`）。浏览器在刚点击过的元素上按下修饰键时也会显示它；在启动时调用一次 `trackFocusModality()`，在按下修饰键以外的按键之前焦点环保持隐藏。焦点环是柔和的光晕，不是线条：令牌 `--uid-focus-glow`（向内发光的控件用 `--uid-focus-glow-inset`），颜色取自 `--uid-color-focus-ring`。在 forced-colors 模式下，浏览器改为绘制普通轮廓：
 
 ```ts
 import { trackFocusModality } from '@dskripchenko/ui'

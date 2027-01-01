@@ -89,8 +89,9 @@
 }
 
 .uid-object-card__status--button:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary));
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-object-card__spin {

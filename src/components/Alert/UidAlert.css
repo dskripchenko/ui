@@ -69,8 +69,11 @@
 }
 
 .uid-alert__close:focus-visible {
-  outline: 2px solid var(--uid-alert-border);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--uid-alert-border) 30%, transparent),
+    0 0 10px 2px color-mix(in srgb, var(--uid-alert-border) 40%, transparent);
   opacity: 1;
 }
 

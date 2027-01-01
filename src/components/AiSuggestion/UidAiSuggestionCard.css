@@ -72,8 +72,9 @@
 
 .uid-ai-suggestion__close:focus-visible,
 .uid-ai-suggestion__field:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 1px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 .uid-ai-suggestion__skeleton .uid-skeleton:nth-child(2) { width: 85% !important; }

@@ -70,8 +70,9 @@
 
 .uid-reactions__pill:focus-visible,
 .uid-reactions__add:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 /* Touch: pills of 32 in rows of 44. */

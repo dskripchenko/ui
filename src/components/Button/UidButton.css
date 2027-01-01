@@ -42,8 +42,9 @@
 }
 
 .uid-button:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
   border-radius: inherit;
 }
 
@@ -81,7 +82,9 @@
 }
 
 .uid-button--danger:focus-visible {
-  outline-color: var(--uid-danger);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--uid-danger) 24%, transparent),
+    0 0 14px 3px color-mix(in srgb, var(--uid-danger) 34%, transparent);
 }
 
 /* Размеры */

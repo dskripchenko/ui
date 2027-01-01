@@ -25,7 +25,11 @@
 
 .uid-video:focus-visible {
   /* Inset: the clip-path would cut an outer ring off. */
-  box-shadow: inset 0 0 0 3px var(--uid-color-focus-ring, var(--uid-accent));
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--uid-media-focus) 55%, transparent),
+    inset 0 0 10px 2px color-mix(in srgb, var(--uid-media-focus) 45%, transparent);
 }
 
 .uid-video--fullscreen {
@@ -148,8 +152,11 @@
 }
 
 .uid-video__live:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.35),
+    0 0 12px 3px rgb(255 255 255 / 0.4);
 }
 
 /* Overlays */
@@ -195,8 +202,11 @@
 }
 
 .uid-video__big-play:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid transparent;
   outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.35),
+    0 0 12px 3px rgb(255 255 255 / 0.4);
 }
 
 .uid-video--started .uid-video__big-play {
@@ -314,8 +324,11 @@
 }
 
 .uid-video__retry:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.35),
+    0 0 12px 3px rgb(255 255 255 / 0.4);
 }
 
 /* Narrow players: drop the secondary items first. */

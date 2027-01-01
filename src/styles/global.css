@@ -7,13 +7,15 @@
 }
 
 /*
- * Keyboard focus: one ring for every kit control, in the theme's accent —
- * never the browser's default blue. Zero specificity, so a component's own
- * focus style still wins.
+ * Keyboard focus: one soft glow for every kit control, in the theme's accent,
+ * never the browser's default blue. The outline stays, transparent: forced-colors
+ * mode drops box-shadow but paints the outline in a system colour. Zero
+ * specificity, so a component's own focus style still wins.
  */
 :where([class^='uid-'], [class*=' uid-']):where(:focus-visible) {
-  outline: 2px solid var(--uid-color-focus-ring);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--uid-focus-glow);
 }
 
 /*

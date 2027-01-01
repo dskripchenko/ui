@@ -59,7 +59,7 @@ Without the attribute, the light theme applies. See [theming](./theming.md) for 
 
 ## Focus rings
 
-Kit controls show a focus ring on keyboard focus (`:focus-visible`). Browsers also show it on an element clicked earlier as soon as a modifier key is pressed; call `trackFocusModality()` once at startup and the ring stays hidden until a key other than a modifier is pressed:
+Kit controls show a focus ring on keyboard focus (`:focus-visible`). Browsers also show it on an element clicked earlier as soon as a modifier key is pressed; call `trackFocusModality()` once at startup and the ring stays hidden until a key other than a modifier is pressed. The ring is a soft glow, not a line: the `--uid-focus-glow` token (`--uid-focus-glow-inset` for controls that glow from the inside), drawn in `--uid-color-focus-ring`. In forced-colors mode the browser draws a plain outline instead:
 
 ```ts
 import { trackFocusModality } from '@dskripchenko/ui'
