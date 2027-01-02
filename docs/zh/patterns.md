@@ -91,6 +91,24 @@ Props：`collapsed?`、`width?`、`position?: 'left' \| 'right'`。
 
 当前产品带有 `aria-current="page"`，不是链接。
 
+### `UidAppLauncher`：应用面板
+
+把应用和外部链接的快捷方式放在同一个面板里，适合放进页头的侧滑面板、与通知并列。用户可以调整快捷方式的集合和顺序，必选的快捷方式保持原位。组件本身不保存数据，也不发请求：布局由宿主接收并回传。
+
+| Prop | 用途 |
+|---|---|
+| `apps` | `{ key, label, href, icon?, target?, group?, required?, current? }[]`：按显示顺序排列的已固定快捷方式；`required` 的始终在最前 |
+| `available` | 用户可以添加到面板的快捷方式 |
+| `badges` | `Record<key, number>`：显示在图标上方的计数；当前应用（`current`）不显示，它有自己的铃铛 |
+| `editable` | 是否显示“自定义”按钮（默认 `true`） |
+| `label` | 面板的无障碍名称 |
+| `v-model:editing` | 编辑模式：图标带上移、下移、移除按钮，显示可添加的应用列表和“恢复默认” |
+
+事件：`update:layout`（`{ pinned: string[] }`，新的键集合与顺序）、`reset`（请求恢复默认布局）、`select`（`app`、`event`，点击快捷方式）。地址既不是 `http(s)` 也不是相对路径（`javascript:`、`data:`）的快捷方式不会显示。带 `target: 'blank'` 的在新标签页打开，其余在当前页打开。顺序可通过拖动和按钮调整；必选快捷方式不能拖动，也不能移除。
+
+`useAppBadges(sources, { interval? })` 用于获取计数：`sources` 为 `{ key, url }[]`，该地址返回 `{ success, payload: { count } }`；每分钟查询一次，标签页重新可见时也会查询。它返回 `Ref<Record<string, number>>`，可直接放入 `badges`。
+
+CSS 变量：`--uid-app-launcher-icon-size`、`--uid-app-launcher-tile-width`。文案取自语言包的 `appLauncher` 键。
 ### `UidPageHeader` — 页面标题
 
 页面内容头部，带标题、描述、面包屑和操作。
