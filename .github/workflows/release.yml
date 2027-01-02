@@ -15,9 +15,8 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The pnpm version comes from package.json's packageManager.
       - uses: pnpm/action-setup@v6
-        with:
-          version: 9
 
       - uses: actions/setup-node@v7
         with:
