@@ -91,6 +91,24 @@ Wechselt zwischen verwandten Anwendungen einer Familie und öffnet dasselbe Obje
 
 Das aktuelle Produkt hat `aria-current="page"` und ist kein Link.
 
+### `UidAppLauncher`: App-Startleiste
+
+Verknüpfungen zu Anwendungen und externen Links in einem Panel, gedacht für das ausfahrbare Panel der Kopfzeile neben den Benachrichtigungen. Die Person ändert Auswahl und Reihenfolge; Pflicht-Verknüpfungen bleiben an ihrem Platz. Die Komponente speichert nichts und stellt keine Anfragen: Das Layout nimmt der Host entgegen und gibt es zurück.
+
+| Prop | Zweck |
+|---|---|
+| `apps` | `{ key, label, href, icon?, target?, group?, required?, current? }[]`: die angehefteten Verknüpfungen in der angezeigten Reihenfolge; die `required` stehen immer zuerst |
+| `available` | Verknüpfungen, die die Person dem Panel hinzufügen darf |
+| `badges` | `Record<key, number>`: ein Zähler über dem Symbol; die aktuelle App (`current`) zeigt keinen, sie hat ihre eigene Glocke |
+| `editable` | Ob die Schaltfläche „Anpassen“ erscheint (standardmäßig `true`) |
+| `label` | Zugänglicher Name des Panels |
+| `v-model:editing` | Bearbeitungsmodus: Symbole mit Schaltflächen „nach oben“, „nach unten“, „entfernen“, die Liste der verfügbaren Apps und „Auf Standard zurücksetzen“ |
+
+Ereignisse: `update:layout` (`{ pinned: string[] }`, die neue Auswahl und Reihenfolge der Schlüssel), `reset` (Bitte, das Standard-Layout wiederherzustellen), `select` (`app`, `event`, Klick auf eine Verknüpfung). Verknüpfungen, deren Adresse weder `http(s)` noch relativ ist (`javascript:`, `data:`), werden nicht angezeigt. Eine Verknüpfung mit `target: 'blank'` öffnet sich in einem neuen Tab, die anderen im selben. Die Reihenfolge ändert sich per Ziehen und mit den Schaltflächen; eine Pflicht-Verknüpfung lässt sich weder ziehen noch entfernen.
+
+`useAppBadges(sources, { interval? })` holt die Zähler: `sources` ist `{ key, url }[]`, die Adresse antwortet `{ success, payload: { count } }`; abgefragt wird einmal pro Minute und wenn der Tab wieder sichtbar wird. Es liefert ein `Ref<Record<string, number>>`, das in `badges` gehört.
+
+CSS-Variablen: `--uid-app-launcher-icon-size`, `--uid-app-launcher-tile-width`. Die Texte stammen aus dem Schlüssel `appLauncher` der Locale.
 ### `UidPageHeader` — Seitenkopf
 
 Seiten-Inhaltskopf mit Titel, Beschreibung, Breadcrumbs und Aktionen.

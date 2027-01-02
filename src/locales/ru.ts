@@ -126,6 +126,20 @@ export const ru: UidLocale = {
     close: 'Закрыть',
   },
 
+  appLauncher: {
+    label: 'Приложения',
+    customize: 'Настроить',
+    done: 'Готово',
+    empty: 'Пока нет приложений',
+    available: 'Доступные',
+    add: 'Добавить',
+    remove: 'Убрать',
+    moveUp: 'Выше',
+    moveDown: 'Ниже',
+    required: 'Всегда в панели',
+    reset: 'Сбросить по умолчанию',
+  },
+
   toast: {
     close: 'Закрыть',
   },

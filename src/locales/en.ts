@@ -126,6 +126,20 @@ export const en: UidLocale = {
     close: 'Close',
   },
 
+  appLauncher: {
+    label: 'Apps',
+    customize: 'Customize',
+    done: 'Done',
+    empty: 'No apps yet',
+    available: 'Available',
+    add: 'Add',
+    remove: 'Remove',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    required: 'Always shown',
+    reset: 'Reset to defaults',
+  },
+
   toast: {
     close: 'Close',
   },

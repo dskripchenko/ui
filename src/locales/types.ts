@@ -124,6 +124,20 @@ export interface UidLocale {
     close: string
   }
 
+  appLauncher?: {
+    label: string
+    customize: string
+    done: string
+    empty: string
+    available: string
+    add: string
+    remove: string
+    moveUp: string
+    moveDown: string
+    required: string
+    reset: string
+  }
+
   toast: {
     close: string
   }

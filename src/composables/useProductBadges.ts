@@ -18,7 +18,7 @@ export interface UseProductBadgesOptions {
 }
 
 /** `{ success, payload: { count } }` — the count; anything else is no count. */
-function countOf(body: unknown): number | null {
+export function countOf(body: unknown): number | null {
   if (!body || typeof body !== 'object') return null
   const payload = (body as { payload?: unknown }).payload
   const count = payload && typeof payload === 'object' ? (payload as { count?: unknown }).count : undefined

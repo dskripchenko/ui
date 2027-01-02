@@ -91,6 +91,24 @@ Moves between sibling applications of one family, opening the same object in the
 
 The current product has `aria-current="page"` and is not a link.
 
+### `UidAppLauncher`: app launcher
+
+Shortcuts to apps and outside links in one panel, meant for the slide-out panel of the header next to notifications. The person changes the set and the order; the required shortcuts stay where they are. The component stores nothing and makes no requests: the host receives the layout and hands it back.
+
+| Prop | Purpose |
+|---|---|
+| `apps` | `{ key, label, href, icon?, target?, group?, required?, current? }[]`: the pinned shortcuts in the order shown; the `required` ones always come first |
+| `available` | Shortcuts the person may add to the panel |
+| `badges` | `Record<key, number>`: a counter over a shortcut's icon; the current app (`current`) shows none, it has its own bell |
+| `editable` | Whether to show the Customize button (`true` by default) |
+| `label` | Accessible name of the panel |
+| `v-model:editing` | Editing mode: icons with move up, move down and remove buttons, the list of available apps and "Reset to defaults" |
+
+Events: `update:layout` (`{ pinned: string[] }`, the new set and order of keys), `reset` (a request to restore the default layout), `select` (`app`, `event`, a click on a shortcut). Shortcuts whose address is neither `http(s)` nor relative (`javascript:`, `data:`) are not shown. A shortcut with `target: 'blank'` opens in a new tab, the others in the same one. The order changes by dragging and with the buttons; a required shortcut can be neither dragged nor removed.
+
+`useAppBadges(sources, { interval? })` gets the counters: `sources` is `{ key, url }[]`, the address answers `{ success, payload: { count } }`; it asks once a minute and when the tab comes back. It returns a `Ref<Record<string, number>>` to put into `badges`.
+
+CSS variables: `--uid-app-launcher-icon-size`, `--uid-app-launcher-tile-width`. The texts come from the `appLauncher` key of the locale.
 ### `UidPageHeader` — page header
 
 Page-content header with title, description, breadcrumbs, and actions.
